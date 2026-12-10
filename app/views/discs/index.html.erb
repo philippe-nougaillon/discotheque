@@ -69,8 +69,9 @@
         <p class="mx-auto mt-1 max-w-sm text-sm text-stone-500">
           Ajoutez votre premier vinyle ou CD pour commencer à construire votre discothèque personnelle.
         </p>
-        <div class="mt-6">
-          <%= link_to "Ajouter mon premier disque", new_disc_path, data: { turbo_frame: "_top" }, class: "inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 transition" %>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <%= link_to "Scanner une pochette", new_disc_path(anchor: "scanner"), data: { turbo_frame: "_top" }, class: "inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-stone-800 transition" %>
+          <%= link_to "Ajouter manuellement", new_disc_path, data: { turbo_frame: "_top" }, class: "inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 transition" %>
         </div>
       </div>
     <% else %>

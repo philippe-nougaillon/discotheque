@@ -4,6 +4,9 @@ Rails.application.routes.draw do
   resources :passwords, param: :token, only: %i[ new create edit update ]
 
   resources :discs do
+    collection do
+      post :scan, to: "disc_scans#create"
+    end
     member do
       delete :purge_cover
     end

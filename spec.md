@@ -1,12 +1,14 @@
 # Nom de la fonctionnalité / Tâche
 
+Ajouter un disque à partir d'une photo de la pochette
+
 ## Contexte
-* **Problème :** Gérer une collection de disques, vinyl ou CD
-* **Comportement actuel :** [Comment le système fonctionne aujourd'hui]
-* **Utilisateurs / Systèmes impactés :** [Qui ou quoi est concerné]
+* **Problème :** à partir de la pochette d'un disque, il faut trouver le nom de l'artiste et le titre de l'album.
+* **Comportement actuel :** La saisie d'un disque à la collection se fait par la saisie des données dans un formulaire.
+* **Utilisateurs / Systèmes impactés :** Tous.
 
 ## Objectif
-* Créer une application Rails 8 où je vais pouvoir me connecter ou créer un compte, et pouvoir ajouter un disque à ma collection.
+* Scanner la pochette d'un disque pour l'ajouter à la collection.
 
 ## Périmètre (Scope)
 * **Inclus :** [Ce qui doit être modifié ou créé]

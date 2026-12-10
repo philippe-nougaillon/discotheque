@@ -46,6 +46,17 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, @vinyl.title
   end
 
+  test "new renders cover scanner panel and form targets" do
+    sign_in_as(@user)
+
+    get new_disc_path
+    assert_response :success
+    assert_select "[data-controller='cover-scanner'][data-cover-scanner-url-value='#{scan_discs_path}']"
+    assert_select "input[data-cover-scanner-target='title']"
+    assert_select "input[data-cover-scanner-target='artist']"
+    assert_select "input[data-cover-scanner-target='coverInput']"
+  end
+
   test "create adds vinyl disc with cover to current user collection" do
     sign_in_as(@user)
 
