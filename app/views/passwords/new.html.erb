@@ -1,0 +1,31 @@
+<% content_for :title, "Mot de passe oublié — Discothèque" %>
+
+<div class="mx-auto max-w-md">
+  <div class="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+    <div class="mb-6 text-center">
+      <h1 class="text-2xl font-bold tracking-tight text-stone-900">Mot de passe oublié ?</h1>
+      <p class="mt-1 text-sm text-stone-500">Entrez votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
+    </div>
+
+    <%= form_with url: passwords_path, class: "space-y-5" do |form| %>
+      <div>
+        <%= form.label :email_address, "Adresse e-mail", class: "block text-sm font-medium text-stone-700" %>
+        <%= form.email_field :email_address,
+            required: true,
+            autofocus: true,
+            autocomplete: "username",
+            placeholder: "vous@exemple.fr",
+            value: params[:email_address],
+            class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+      </div>
+
+      <div>
+        <%= form.submit "Envoyer les instructions", class: "w-full rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 transition cursor-pointer" %>
+      </div>
+    <% end %>
+
+    <p class="mt-6 text-center text-sm text-stone-600">
+      <%= link_to "Retour à la connexion", new_session_path, class: "font-semibold text-amber-700 hover:text-amber-800" %>
+    </p>
+  </div>
+</div>

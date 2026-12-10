@@ -1,0 +1,28 @@
+kind_of_blue:
+  user: one
+  title: Kind of Blue
+  artist: Miles Davis
+  media_format: 0
+  release_year: 1959
+  genre: Jazz
+  label: Columbia
+  notes: Pressage vinyle 180g
+
+random_access_memories:
+  user: one
+  title: Random Access Memories
+  artist: Daft Punk
+  media_format: 1
+  release_year: 2013
+  genre: Électro
+  label: Columbia
+  notes: Édition CD originale
+
+other_user_disc:
+  user: two
+  title: Abbey Road
+  artist: The Beatles
+  media_format: 0
+  release_year: 1969
+  genre: Rock
+  label: Apple Records

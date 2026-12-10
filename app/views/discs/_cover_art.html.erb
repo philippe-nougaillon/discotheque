@@ -1,0 +1,23 @@
+<% if disc.cover.attached? %>
+  <%= image_tag disc.cover, alt: "Pochette de #{disc.title}", class: "h-full w-full object-cover" %>
+<% elsif disc.vinyl? %>
+  <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-900 via-stone-800 to-stone-950 p-6">
+    <svg class="h-3/4 w-3/4 drop-shadow-md" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#1c1917" stroke="#44403c" stroke-width="2" />
+      <circle cx="60" cy="60" r="44" stroke="#292524" stroke-width="1.5" />
+      <circle cx="60" cy="60" r="34" stroke="#292524" stroke-width="1.5" />
+      <circle cx="60" cy="60" r="20" fill="#d97706" />
+      <circle cx="60" cy="60" r="5" fill="#fafaf9" />
+    </svg>
+  </div>
+<% else %>
+  <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-200 via-sky-100 to-indigo-100 p-6">
+    <svg class="h-3/4 w-3/4 drop-shadow-sm" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+      <path d="M60 6 A54 54 0 0 1 114 60 L60 60 Z" fill="#bae6fd" fill-opacity="0.55" />
+      <path d="M60 114 A54 54 0 0 1 6 60 L60 60 Z" fill="#c7d2fe" fill-opacity="0.55" />
+      <circle cx="60" cy="60" r="18" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+      <circle cx="60" cy="60" r="8" fill="#ffffff" />
+    </svg>
+  </div>
+<% end %>

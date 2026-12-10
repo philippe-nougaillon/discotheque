@@ -1,0 +1,91 @@
+<%= form_with model: disc, class: "space-y-6" do |form| %>
+  <% if disc.errors.any? %>
+    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+      <p class="font-semibold">Impossible d'enregistrer ce disque :</p>
+      <ul class="mt-1.5 list-disc space-y-1 pl-5">
+        <% disc.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <fieldset>
+    <legend class="block text-sm font-medium text-stone-700">Format du disque</legend>
+    <div class="mt-2 grid grid-cols-2 gap-3">
+      <% [ [ "vinyl", "Vinyle", "33T, 45T, LP…" ], [ "cd", "CD", "Compact Disc, album…" ] ].each do |value, label, subtitle| %>
+        <label class="relative flex cursor-pointer items-center gap-3 rounded-xl border border-stone-300 bg-white p-4 shadow-xs transition has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50/60 has-[:checked]:ring-2 has-[:checked]:ring-amber-500/20">
+          <%= form.radio_button :media_format, value, class: "h-4 w-4 accent-amber-600" %>
+          <span>
+            <span class="block text-sm font-semibold text-stone-900"><%= label %></span>
+            <span class="block text-xs text-stone-500"><%= subtitle %></span>
+          </span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :title, "Titre *", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.text_field :title,
+          required: true,
+          placeholder: "Ex. Kind of Blue",
+          class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+    </div>
+
+    <div>
+      <%= form.label :artist, "Artiste *", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.text_field :artist,
+          required: true,
+          placeholder: "Ex. Miles Davis",
+          class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+    <div>
+      <%= form.label :release_year, "Année de sortie", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.number_field :release_year,
+          min: 1900,
+          max: Time.current.year + 1,
+          placeholder: "1959",
+          class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+    </div>
+
+    <div>
+      <%= form.label :genre, "Genre", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.text_field :genre,
+          placeholder: "Jazz, Rock, Électro…",
+          class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+    </div>
+
+    <div>
+      <%= form.label :label, "Label", class: "block text-sm font-medium text-stone-700" %>
+      <%= form.text_field :label,
+          placeholder: "Columbia, Blue Note…",
+          class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :cover, "Pochette (optionnelle)", class: "block text-sm font-medium text-stone-700" %>
+    <%= form.file_field :cover,
+        accept: "image/jpeg,image/png,image/webp",
+        class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white text-sm text-stone-700 file:mr-4 file:border-0 file:bg-stone-100 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-stone-700 hover:file:bg-stone-200 cursor-pointer" %>
+    <p class="mt-1 text-xs text-stone-500">Formats acceptés : JPEG, PNG ou WebP (5 Mo maximum).</p>
+  </div>
+
+  <div>
+    <%= form.label :notes, "Notes personnelles", class: "block text-sm font-medium text-stone-700" %>
+    <%= form.text_area :notes,
+        rows: 4,
+        placeholder: "Pressage, état du disque, lieu d'achat, souvenirs…",
+        class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+  </div>
+
+  <div class="flex items-center justify-end gap-3 border-t border-stone-200 pt-5">
+    <%= link_to "Annuler", disc.persisted? ? disc_path(disc) : discs_path, class: "rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 transition" %>
+    <%= form.submit class: "rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 transition cursor-pointer" %>
+  </div>
+<% end %>

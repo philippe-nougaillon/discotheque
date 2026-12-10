@@ -1,0 +1,38 @@
+<% content_for :title, "Nouveau mot de passe — Discothèque" %>
+
+<div class="mx-auto max-w-md">
+  <div class="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+    <div class="mb-6 text-center">
+      <h1 class="text-2xl font-bold tracking-tight text-stone-900">Nouveau mot de passe</h1>
+      <p class="mt-1 text-sm text-stone-500">Choisissez un nouveau mot de passe (8 caractères minimum).</p>
+    </div>
+
+    <%= form_with url: password_path(params[:token]), method: :put, class: "space-y-5" do |form| %>
+      <div>
+        <%= form.label :password, "Nouveau mot de passe", class: "block text-sm font-medium text-stone-700" %>
+        <%= form.password_field :password,
+            required: true,
+            autocomplete: "new-password",
+            placeholder: "8 caractères minimum",
+            minlength: 8,
+            maxlength: 72,
+            class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+      </div>
+
+      <div>
+        <%= form.label :password_confirmation, "Confirmer le mot de passe", class: "block text-sm font-medium text-stone-700" %>
+        <%= form.password_field :password_confirmation,
+            required: true,
+            autocomplete: "new-password",
+            placeholder: "Répétez votre mot de passe",
+            minlength: 8,
+            maxlength: 72,
+            class: "mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 shadow-xs focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" %>
+      </div>
+
+      <div>
+        <%= form.submit "Enregistrer le mot de passe", class: "w-full rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 transition cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>

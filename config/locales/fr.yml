@@ -1,0 +1,65 @@
+fr:
+  activerecord:
+    models:
+      user:
+        one: Utilisateur
+        other: Utilisateurs
+      disc:
+        one: Disque
+        other: Disques
+    attributes:
+      user:
+        email_address: Adresse e-mail
+        password: Mot de passe
+        password_confirmation: Confirmation du mot de passe
+      disc:
+        title: Titre
+        artist: Artiste
+        media_format: Format
+        release_year: Année de sortie
+        genre: Genre
+        label: Label
+        notes: Notes
+        cover: Pochette
+        media_formats:
+          vinyl: Vinyle
+          cd: CD
+    errors:
+      messages:
+        record_invalid: "La validation a échoué : %{errors}"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      accepted: doit être accepté(e)
+      blank: doit être rempli(e)
+      confirmation: ne correspond pas à %{attribute}
+      empty: doit être rempli(e)
+      equal_to: doit être égal à %{count}
+      even: doit être pair
+      exclusion: n'est pas disponible
+      greater_than: doit être supérieur à %{count}
+      greater_than_or_equal_to: doit être supérieur ou égal à %{count}
+      inclusion: n'est pas inclus(e) dans la liste
+      invalid: n'est pas valide
+      less_than: doit être inférieur à %{count}
+      less_than_or_equal_to: doit être inférieur ou égal à %{count}
+      not_a_number: n'est pas un nombre
+      not_an_integer: doit être un nombre entier
+      odd: doit être impair
+      present: doit être vide
+      required: doit exister
+      taken: est déjà utilisé(e)
+      too_long:
+        one: est trop long (pas plus d'un caractère)
+        other: est trop long (pas plus de %{count} caractères)
+      too_short:
+        one: est trop court (au moins un caractère)
+        other: est trop court (au moins %{count} caractères)
+      wrong_length:
+        one: ne fait pas la bonne longueur (doit comporter un seul caractère)
+        other: ne fait pas la bonne longueur (doit comporter %{count} caractères)
+  helpers:
+    submit:
+      disc:
+        create: Ajouter à ma collection
+        update: Enregistrer les modifications
