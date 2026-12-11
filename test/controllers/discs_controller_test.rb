@@ -46,6 +46,24 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, @vinyl.title
   end
 
+  test "index displays export links matching active filters and hides them when empty" do
+    sign_in_as(@user)
+
+    get discs_path
+    assert_response :success
+    assert_select "a[href='#{export_discs_path(format: :csv)}'][data-turbo='false']"
+    assert_select "a[href='#{export_discs_path(format: :xlsx)}'][data-turbo='false']"
+    assert_select "a[href='#{export_discs_path(format: :pdf)}'][data-turbo='false']"
+
+    get discs_path, params: { format_filter: "vinyl", q: "Miles" }
+    assert_response :success
+    assert_select "a[href='#{export_discs_path(format: :pdf, format_filter: 'vinyl', q: 'Miles')}'][data-turbo='false']"
+
+    get discs_path, params: { q: "AucunResultatPossible" }
+    assert_response :success
+    assert_select "a[href^='#{export_discs_path}']", count: 0
+  end
+
   test "new renders cover scanner panel and form targets" do
     sign_in_as(@user)
 

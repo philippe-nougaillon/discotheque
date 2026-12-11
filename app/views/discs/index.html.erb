@@ -53,7 +53,70 @@
   <% end %>
 
   <%= turbo_frame_tag "discs_collection" do %>
-    <% if @discs.any? %>
+    <% displayed_count = @discs.length %>
+    <% if displayed_count.positive? %>
+      <% filtered = @query.present? || @format_filter.present? %>
+      <% export_params = { q: @query.presence, format_filter: @format_filter.presence }.compact %>
+
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-stone-500">
+          <span class="font-semibold text-stone-900"><%= displayed_count %></span>
+          <%= displayed_count > 1 ? "disques" : "disque" %><%= " sur #{@total_count}" if filtered %>
+        </p>
+
+        <details class="relative"
+                 data-controller="dropdown"
+                 data-action="click@window->dropdown#closeOutside keydown.esc->dropdown#close">
+          <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 shadow-xs transition select-none hover:bg-stone-50 [&::-webkit-details-marker]:hidden">
+            <svg class="h-4 w-4 text-stone-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
+              <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+            </svg>
+            <span><%= filtered ? "Exporter la sélection" : "Exporter" %></span>
+            <svg class="h-4 w-4 text-stone-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+            </svg>
+          </summary>
+
+          <div class="absolute right-0 z-20 mt-2 w-60 origin-top-right rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg"
+               role="menu"
+               aria-label="Formats d'exportation">
+            <%= link_to export_discs_path(export_params.merge(format: :csv)),
+                role: "menuitem",
+                data: { turbo: false, action: "click->dropdown#close" },
+                class: "flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition hover:bg-stone-100" do %>
+              <div>
+                <p class="font-medium text-stone-900">CSV</p>
+                <p class="text-xs text-stone-500">Tableur universel (UTF-8)</p>
+              </div>
+              <span class="rounded bg-stone-100 px-1.5 py-0.5 text-xs font-semibold text-stone-600">.csv</span>
+            <% end %>
+
+            <%= link_to export_discs_path(export_params.merge(format: :xlsx)),
+                role: "menuitem",
+                data: { turbo: false, action: "click->dropdown#close" },
+                class: "flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition hover:bg-stone-100" do %>
+              <div>
+                <p class="font-medium text-stone-900">Excel</p>
+                <p class="text-xs text-stone-500">Classeur Microsoft Excel</p>
+              </div>
+              <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">.xlsx</span>
+            <% end %>
+
+            <%= link_to export_discs_path(export_params.merge(format: :pdf)),
+                role: "menuitem",
+                data: { turbo: false, action: "click->dropdown#close" },
+                class: "flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition hover:bg-stone-100" do %>
+              <div>
+                <p class="font-medium text-stone-900">PDF</p>
+                <p class="text-xs text-stone-500">Document imprimable (PrawnPDF)</p>
+              </div>
+              <span class="rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700">.pdf</span>
+            <% end %>
+          </div>
+        </details>
+      </div>
+
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         <%= render partial: "discs/disc_card", collection: @discs, as: :disc %>
       </div>

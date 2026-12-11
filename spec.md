@@ -1,14 +1,14 @@
 # Nom de la fonctionnalité / Tâche
 
-Ajouter un disque à partir d'une photo de la pochette
+Exporter la collection 
 
 ## Contexte
-* **Problème :** à partir de la pochette d'un disque, il faut trouver le nom de l'artiste et le titre de l'album.
-* **Comportement actuel :** La saisie d'un disque à la collection se fait par la saisie des données dans un formulaire.
+* **Problème :** La collection est visible uniquement sur l'application.
+* **Comportement actuel :** 
 * **Utilisateurs / Systèmes impactés :** Tous.
 
 ## Objectif
-* Scanner la pochette d'un disque pour l'ajouter à la collection.
+* Exporter la collection de disques, avec choix du format d'exportation, soit Excel, CSV ou PDF. 
 
 ## Périmètre (Scope)
 * **Inclus :** [Ce qui doit être modifié ou créé]
@@ -20,8 +20,8 @@ Ajouter un disque à partir d'une photo de la pochette
 * [Dépendances ou contrats API à ne pas casser]
 
 ## Critères d'acceptation
-- [ ] **CA-1 :** [Étant donné [contexte], quand [action], alors [résultat attendu]].
-- [ ] **CA-2 :** [Condition de validation technique ou fonctionnelle].
+- [X] **CA-1 :** Étant donné que je suis connecté et que j'ai une collections de plusieurs disques, quand j'exporte ma collection, alors un fichier est généré, selon le format choisi.
+- [X] **CA-2 :** Le fichier PDF doit être généré en utilisant PrawnPDF
 - [ ] **CA-3 :** [Gestion des cas limites / erreurs].
 
 ## Preuves de validation
