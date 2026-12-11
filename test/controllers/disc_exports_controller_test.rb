@@ -15,6 +15,9 @@ class DiscExportsControllerTest < ActionDispatch::IntegrationTest
       get export_discs_path(format: format)
       assert_redirected_to new_session_path
     end
+
+    get export_discs_path(format: :pdf, layout: "covers")
+    assert_redirected_to new_session_path
   end
 
   test "exports current user collection as CSV excluding other users discs" do
@@ -111,5 +114,30 @@ class DiscExportsControllerTest < ActionDispatch::IntegrationTest
     get "/discs/export.txt", params: { format_filter: "vinyl" }
     assert_redirected_to discs_path(format_filter: "vinyl")
     assert_equal "Format d'exportation non pris en charge. Choisissez CSV, Excel ou PDF.", flash[:alert]
+
+    get export_discs_path(format: :pdf, layout: "invalid")
+    assert_redirected_to discs_path
+    assert_equal "Format d'exportation non pris en charge. Choisissez CSV, Excel ou PDF.", flash[:alert]
+  end
+
+  test "exports current user collection as covers gallery PDF with attached covers and filters" do
+    sign_in_as(@user)
+
+    @vinyl.cover.attach(
+      io: File.open(file_fixture("cover.png")),
+      filename: "cover.png",
+      content_type: "image/png"
+    )
+
+    get export_discs_path(format: :pdf, layout: "covers")
+    assert_response :success
+    assert_equal "application/pdf", response.media_type
+    assert_match(/attachment; filename="discotheque-pochettes-\d{4}-\d{2}-\d{2}\.pdf"/, response.headers["Content-Disposition"])
+    assert response.body.b.start_with?("%PDF-".b)
+    assert response.body.b.include?("/Subtype /Image".b)
+
+    get export_discs_path(format: :pdf, layout: "covers", format_filter: "cd")
+    assert_response :success
+    assert_not response.body.b.include?("/Subtype /Image".b)
   end
 end

@@ -54,10 +54,12 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{export_discs_path(format: :csv)}'][data-turbo='false']"
     assert_select "a[href='#{export_discs_path(format: :xlsx)}'][data-turbo='false']"
     assert_select "a[href='#{export_discs_path(format: :pdf)}'][data-turbo='false']"
+    assert_select "a[href='#{export_discs_path(format: :pdf, layout: 'covers')}'][data-turbo='false']"
 
     get discs_path, params: { format_filter: "vinyl", q: "Miles" }
     assert_response :success
     assert_select "a[href='#{export_discs_path(format: :pdf, format_filter: 'vinyl', q: 'Miles')}'][data-turbo='false']"
+    assert_select "a[href='#{export_discs_path(format: :pdf, layout: 'covers', format_filter: 'vinyl', q: 'Miles')}'][data-turbo='false']"
 
     get discs_path, params: { q: "AucunResultatPossible" }
     assert_response :success

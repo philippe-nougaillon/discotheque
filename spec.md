@@ -1,14 +1,14 @@
 # Nom de la fonctionnalité / Tâche
 
-Exporter la collection 
+Exporter les pochettes
 
 ## Contexte
-* **Problème :** La collection est visible uniquement sur l'application.
+* **Problème :** L'export PDF actuel produit une liste sans les pochettes des disques.
 * **Comportement actuel :** 
 * **Utilisateurs / Systèmes impactés :** Tous.
 
 ## Objectif
-* Exporter la collection de disques, avec choix du format d'exportation, soit Excel, CSV ou PDF. 
+* Ajouter un export qui produit un fichier PDF sous la forme d'une galerie de pochettes.
 
 ## Périmètre (Scope)
 * **Inclus :** [Ce qui doit être modifié ou créé]
@@ -20,8 +20,8 @@ Exporter la collection
 * [Dépendances ou contrats API à ne pas casser]
 
 ## Critères d'acceptation
-- [X] **CA-1 :** Étant donné que je suis connecté et que j'ai une collections de plusieurs disques, quand j'exporte ma collection, alors un fichier est généré, selon le format choisi.
-- [X] **CA-2 :** Le fichier PDF doit être généré en utilisant PrawnPDF
+- [X] **CA-1 :** Étant donné que je suis connecté et que j'ai une collections de plusieurs disques avec pochettes, quand j'exporte ma collection de pochettes, alors un fichier est généré avec uniquement les pochettes, avec le nom de l'artiste et de l'album inscrits en dessous.
+- [X] **CA-2 :** Le fichier PDF doit être généré en utilisant PrawnPDF avec 6 pochettes par pages.
 - [ ] **CA-3 :** [Gestion des cas limites / erreurs].
 
 ## Preuves de validation

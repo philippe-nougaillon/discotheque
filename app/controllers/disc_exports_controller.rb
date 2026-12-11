@@ -2,18 +2,21 @@ class DiscExportsController < ApplicationController
   def show
     format_filter = params[:format_filter].to_s
     query = params[:q].to_s
+    layout = params[:layout].to_s.presence
     requested_format = params[:format].presence || request.format.symbol
 
     discs = Current.user.discs
                    .by_media_format(format_filter)
                    .search(query)
                    .recent_first
+    discs = discs.with_attached_cover if layout == "covers"
 
     result = DiscCollectionExporter.new(
       discs: discs,
       format: requested_format,
       user: Current.user,
-      filters: { query: query, format_filter: format_filter }
+      filters: { query: query, format_filter: format_filter },
+      layout: layout
     ).call
 
     send_data result.data,

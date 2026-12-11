@@ -78,7 +78,7 @@
             </svg>
           </summary>
 
-          <div class="absolute right-0 z-20 mt-2 w-60 origin-top-right rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg"
+          <div class="absolute right-0 z-20 mt-2 w-64 origin-top-right rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg"
                role="menu"
                aria-label="Formats d'exportation">
             <%= link_to export_discs_path(export_params.merge(format: :csv)),
@@ -108,10 +108,21 @@
                 data: { turbo: false, action: "click->dropdown#close" },
                 class: "flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition hover:bg-stone-100" do %>
               <div>
-                <p class="font-medium text-stone-900">PDF</p>
-                <p class="text-xs text-stone-500">Document imprimable (PrawnPDF)</p>
+                <p class="font-medium text-stone-900">PDF (Liste)</p>
+                <p class="text-xs text-stone-500">Tableau récapitulatif</p>
               </div>
               <span class="rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700">.pdf</span>
+            <% end %>
+
+            <%= link_to export_discs_path(export_params.merge(format: :pdf, layout: "covers")),
+                role: "menuitem",
+                data: { turbo: false, action: "click->dropdown#close" },
+                class: "flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition hover:bg-stone-100" do %>
+              <div>
+                <p class="font-medium text-stone-900">PDF (Pochettes)</p>
+                <p class="text-xs text-stone-500">Galerie de 6 pochettes / page</p>
+              </div>
+              <span class="rounded bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-700">.pdf</span>
             <% end %>
           </div>
         </details>

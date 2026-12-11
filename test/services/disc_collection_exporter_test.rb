@@ -135,4 +135,87 @@ class DiscCollectionExporterTest < ActiveSupport::TestCase
       DiscCollectionExporter.new(discs: @discs, format: nil, user: @user).call
     end
   end
+
+  test "exports covers gallery PDF with embedded PNG cover and vector placeholders" do
+    @vinyl.cover.attach(
+      io: File.open(file_fixture("cover.png")),
+      filename: "cover.png",
+      content_type: "image/png"
+    )
+
+    result = DiscCollectionExporter.new(
+      discs: [ @vinyl, @cd ],
+      format: :pdf,
+      layout: "covers",
+      user: @user,
+      filters: { format_filter: "vinyl", query: "Miles" },
+      generated_at: @generated_at
+    ).call
+
+    assert_equal "discotheque-pochettes-2026-12-11.pdf", result.filename
+    assert_equal "application/pdf", result.content_type
+    assert result.data.b.start_with?("%PDF-".b)
+    assert result.data.b.include?("%%EOF".b)
+    assert result.data.b.include?("/Subtype /Image".b), "PDF should embed attached PNG cover"
+    assert_equal 1, pdf_page_count(result.data)
+  end
+
+  test "paginates covers gallery PDF strictly at 6 covers per page" do
+    discs = Array.new(13) do |index|
+      @user.discs.create!(
+        title: "Album ★ #{index + 1} <3 — Très long titre d'album pour vérifier la troncature sans débordement",
+        artist: "Artiste Électro #{index + 1} & Björk",
+        media_format: index.even? ? :vinyl : :cd,
+        release_year: 2000 + index
+      )
+    end
+
+    six_result = DiscCollectionExporter.new(discs: discs.first(6), format: :pdf, layout: "covers", user: @user).call
+    seven_result = DiscCollectionExporter.new(discs: discs.first(7), format: :pdf, layout: "covers", user: @user).call
+    thirteen_result = DiscCollectionExporter.new(discs: discs, format: :pdf, layout: "covers", user: @user).call
+
+    assert_equal 1, pdf_page_count(six_result.data)
+    assert_equal 2, pdf_page_count(seven_result.data)
+    assert_equal 3, pdf_page_count(thirteen_result.data)
+  end
+
+  test "falls back to vector placeholder when attached cover is unsupported WebP" do
+    webp_disc = @user.discs.create!(
+      title: "WebP Album",
+      artist: "Modern Artist",
+      media_format: :vinyl
+    )
+    webp_disc.cover.attach(
+      io: StringIO.new("RIFF\x24\x00\x00\x00WEBPVP8 ".b),
+      filename: "cover.webp",
+      content_type: "image/webp"
+    )
+
+    result = DiscCollectionExporter.new(
+      discs: [ webp_disc ],
+      format: :pdf,
+      layout: "covers",
+      user: @user,
+      generated_at: @generated_at
+    ).call
+
+    assert result.data.b.start_with?("%PDF-".b)
+    assert_equal 1, pdf_page_count(result.data)
+    assert_not result.data.b.include?("/Subtype /Image".b)
+  end
+
+  test "raises UnsupportedFormatError for invalid layout or non-PDF covers layout" do
+    assert_raises(DiscCollectionExporter::UnsupportedFormatError) do
+      DiscCollectionExporter.new(discs: @discs, format: :pdf, layout: "grid", user: @user).call
+    end
+
+    assert_raises(DiscCollectionExporter::UnsupportedFormatError) do
+      DiscCollectionExporter.new(discs: @discs, format: :csv, layout: "covers", user: @user).call
+    end
+  end
+
+  private
+    def pdf_page_count(pdf_bytes)
+      pdf_bytes.b.scan(%r{/Type\s*/Page(?![a-zA-Z])}).size
+    end
 end
