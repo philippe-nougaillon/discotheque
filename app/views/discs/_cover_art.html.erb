@@ -1,23 +1,26 @@
 <% if disc.cover.attached? %>
   <%= image_tag disc.cover, alt: "Pochette de #{disc.title}", class: "h-full w-full object-cover" %>
 <% elsif disc.vinyl? %>
-  <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-900 via-stone-800 to-stone-950 p-6">
-    <svg class="h-3/4 w-3/4 drop-shadow-md" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-      <circle cx="60" cy="60" r="54" fill="#1c1917" stroke="#44403c" stroke-width="2" />
-      <circle cx="60" cy="60" r="44" stroke="#292524" stroke-width="1.5" />
-      <circle cx="60" cy="60" r="34" stroke="#292524" stroke-width="1.5" />
-      <circle cx="60" cy="60" r="20" fill="#d97706" />
-      <circle cx="60" cy="60" r="5" fill="#fafaf9" />
+  <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2a2a2e] via-[#1c1c1e] to-[#0f0f11] p-6">
+    <svg class="h-3/4 w-3/4 drop-shadow-lg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#141416" stroke="#3a3a3c" stroke-width="1.5" />
+      <circle cx="60" cy="60" r="45" stroke="#2c2c2e" stroke-width="1" />
+      <circle cx="60" cy="60" r="36" stroke="#2c2c2e" stroke-width="1" />
+      <circle cx="60" cy="60" r="28" stroke="#2c2c2e" stroke-width="1" />
+      <circle cx="60" cy="60" r="20" fill="#fa233b" />
+      <circle cx="60" cy="60" r="14" stroke="#d60017" stroke-width="1" stroke-opacity="0.6" />
+      <circle cx="60" cy="60" r="4.5" fill="#f5f5f7" />
     </svg>
   </div>
 <% else %>
-  <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-200 via-sky-100 to-indigo-100 p-6">
-    <svg class="h-3/4 w-3/4 drop-shadow-sm" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-      <circle cx="60" cy="60" r="54" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
-      <path d="M60 6 A54 54 0 0 1 114 60 L60 60 Z" fill="#bae6fd" fill-opacity="0.55" />
-      <path d="M60 114 A54 54 0 0 1 6 60 L60 60 Z" fill="#c7d2fe" fill-opacity="0.55" />
-      <circle cx="60" cy="60" r="18" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
-      <circle cx="60" cy="60" r="8" fill="#ffffff" />
+  <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#f2f2f7] via-[#e5e5ea] to-[#d1d1d6] dark:from-[#3a3a3c] dark:via-[#2c2c2e] dark:to-[#1f1f21] p-6">
+    <svg class="h-3/4 w-3/4 drop-shadow-md" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="#e5e5ea" stroke="#aeaeb2" stroke-width="1.5" />
+      <path d="M60 6 A54 54 0 0 1 114 60 L60 60 Z" fill="#ffffff" fill-opacity="0.55" />
+      <path d="M60 114 A54 54 0 0 1 6 60 L60 60 Z" fill="#ffd6dc" fill-opacity="0.40" />
+      <path d="M6 60 A54 54 0 0 1 60 6 L60 60 Z" fill="#d8e6ff" fill-opacity="0.30" />
+      <circle cx="60" cy="60" r="19" fill="#d1d1d6" stroke="#8e8e93" stroke-width="1.2" />
+      <circle cx="60" cy="60" r="8" fill="#ffffff" stroke="#c7c7cc" stroke-width="1" />
     </svg>
   </div>
 <% end %>

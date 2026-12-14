@@ -1,14 +1,14 @@
 # Nom de la fonctionnalité / Tâche
 
-Exporter les pochettes
+Changer le design de l'application.
 
 ## Contexte
-* **Problème :** L'export PDF actuel produit une liste sans les pochettes des disques.
+* **Problème :** Le design (Thème) utilisé par défault est moche et les couleurs sont affreuses.
 * **Comportement actuel :** 
 * **Utilisateurs / Systèmes impactés :** Tous.
 
 ## Objectif
-* Ajouter un export qui produit un fichier PDF sous la forme d'une galerie de pochettes.
+* Remplacer le design actuel de l'application par un design (ou thème) plus moderne, inspiré d'Apple Music (https://music.apple.com/fr/new).
 
 ## Périmètre (Scope)
 * **Inclus :** [Ce qui doit être modifié ou créé]
@@ -20,8 +20,8 @@ Exporter les pochettes
 * [Dépendances ou contrats API à ne pas casser]
 
 ## Critères d'acceptation
-- [X] **CA-1 :** Étant donné que je suis connecté et que j'ai une collections de plusieurs disques avec pochettes, quand j'exporte ma collection de pochettes, alors un fichier est généré avec uniquement les pochettes, avec le nom de l'artiste et de l'album inscrits en dessous.
-- [X] **CA-2 :** Le fichier PDF doit être généré en utilisant PrawnPDF avec 6 pochettes par pages.
+- [ ] **CA-1 :** [].
+- [ ] **CA-2 :** [].
 - [ ] **CA-3 :** [Gestion des cas limites / erreurs].
 
 ## Preuves de validation

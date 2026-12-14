@@ -266,9 +266,9 @@ export default class extends Controller {
     if (!input || value === null || value === undefined || value === "") return
 
     input.value = value
-    input.classList.add("ring-2", "ring-emerald-400/60", "border-emerald-500")
+    input.classList.add("ring-2", "ring-emerald-500/40", "border-emerald-500")
     setTimeout(() => {
-      input.classList.remove("ring-2", "ring-emerald-400/60", "border-emerald-500")
+      input.classList.remove("ring-2", "ring-emerald-500/40", "border-emerald-500")
     }, 2500)
   }
 
@@ -287,10 +287,10 @@ export default class extends Controller {
 
   showStatus(message, tone) {
     const styles = {
-      loading: "border-stone-200 bg-stone-50 text-stone-700",
-      success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-      warning: "border-amber-200 bg-amber-50 text-amber-900",
-      error: "border-rose-200 bg-rose-50 text-rose-800"
+      loading: "border-am-border bg-am-fill text-am-text",
+      success: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+      warning: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+      error: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
     }
 
     this.statusBoxTarget.className = `mt-4 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium ${styles[tone] || styles.loading}`

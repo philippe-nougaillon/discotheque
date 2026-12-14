@@ -1,14 +1,14 @@
 class DiscsController < ApplicationController
   before_action :set_disc, only: %i[ show edit update destroy purge_cover ]
+  helper_method :collection_counts
 
   def index
     @format_filter = params[:format_filter].to_s
     @query = params[:q].to_s
 
-    counts = Current.user.discs.group(:media_format).count
-    @vinyl_count = counts["vinyl"].to_i
-    @cd_count = counts["cd"].to_i
-    @total_count = @vinyl_count + @cd_count
+    @vinyl_count = collection_counts[:vinyl]
+    @cd_count = collection_counts[:cd]
+    @total_count = collection_counts[:total]
 
     @discs = Current.user.discs
                     .with_attached_cover
@@ -56,6 +56,15 @@ class DiscsController < ApplicationController
   end
 
   private
+    def collection_counts
+      @collection_counts ||= begin
+        counts = Current.user.discs.group(:media_format).count
+        vinyl = counts["vinyl"].to_i
+        cd = counts["cd"].to_i
+        { total: vinyl + cd, vinyl: vinyl, cd: cd }
+      end
+    end
+
     def set_disc
       @disc = Current.user.discs.find(params[:id])
     end

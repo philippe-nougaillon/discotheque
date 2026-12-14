@@ -62,11 +62,11 @@ class DiscCollectionExporter
 
       def render_page_header(pdf)
         pdf.bounding_box([ 0, pdf.bounds.top ], width: pdf.bounds.width, height: HEADER_HEIGHT) do
-          pdf.fill_color "1C1917"
+          pdf.fill_color "1D1D1F"
           pdf.text "Ma collection — Galerie de pochettes", size: 13, style: :bold
 
           pdf.move_down 2
-          pdf.fill_color "57534E"
+          pdf.fill_color "6E6E73"
           pdf.text_box(
             metadata_line,
             at: [ 0, pdf.cursor ],
@@ -78,11 +78,11 @@ class DiscCollectionExporter
             inline_format: false
           )
 
-          pdf.stroke_color "D97706"
+          pdf.stroke_color "FA233B"
           pdf.line_width 1.25
           pdf.stroke_horizontal_line 0, pdf.bounds.width, at: 4
         end
-        pdf.fill_color "1C1917"
+        pdf.fill_color "1D1D1F"
         pdf.line_width 1
       end
 
@@ -107,7 +107,7 @@ class DiscCollectionExporter
 
           pdf.bounding_box([ cover_x, height ], width: COVER_SIZE, height: COVER_SIZE) do
             render_cover_artwork(pdf, disc)
-            pdf.stroke_color "E7E5E4"
+            pdf.stroke_color "E5E5EA"
             pdf.line_width 0.75
             pdf.stroke_rectangle [ 0, COVER_SIZE ], COVER_SIZE, COVER_SIZE
           end
@@ -117,7 +117,7 @@ class DiscCollectionExporter
       end
 
       def render_cover_artwork(pdf, disc)
-        pdf.fill_color "FAFAF9"
+        pdf.fill_color "F5F5F7"
         pdf.fill_rectangle [ 0, COVER_SIZE ], COVER_SIZE, COVER_SIZE
 
         if disc.cover.attached? && embed_cover_image(pdf, disc)
@@ -147,35 +147,35 @@ class DiscCollectionExporter
         center = [ COVER_SIZE / 2.0, COVER_SIZE / 2.0 ]
 
         if disc.vinyl?
-          pdf.fill_color "292524"
+          pdf.fill_color "1D1D1F"
           pdf.fill_rectangle [ 0, COVER_SIZE ], COVER_SIZE, COVER_SIZE
 
-          pdf.fill_color "1C1917"
-          pdf.stroke_color "44403C"
+          pdf.fill_color "141416"
+          pdf.stroke_color "3A3A3C"
           pdf.line_width 1.5
           pdf.fill_and_stroke_circle center, 68
 
-          pdf.stroke_color "292524"
+          pdf.stroke_color "2C2C2E"
           pdf.line_width 1
           pdf.stroke_circle center, 54
           pdf.stroke_circle center, 42
 
-          pdf.fill_color "D97706"
+          pdf.fill_color "FA233B"
           pdf.fill_circle center, 24
 
-          pdf.fill_color "FAFAF9"
+          pdf.fill_color "F5F5F7"
           pdf.fill_circle center, 6
         else
-          pdf.fill_color "E0F2FE"
+          pdf.fill_color "F2F2F7"
           pdf.fill_rectangle [ 0, COVER_SIZE ], COVER_SIZE, COVER_SIZE
 
-          pdf.fill_color "E2E8F0"
-          pdf.stroke_color "94A3B8"
+          pdf.fill_color "E5E5EA"
+          pdf.stroke_color "AEAEB2"
           pdf.line_width 1.5
           pdf.fill_and_stroke_circle center, 68
 
-          pdf.fill_color "CBD5E1"
-          pdf.stroke_color "64748B"
+          pdf.fill_color "D1D1D6"
+          pdf.stroke_color "8E8E93"
           pdf.line_width 1
           pdf.fill_and_stroke_circle center, 22
 
@@ -183,7 +183,7 @@ class DiscCollectionExporter
           pdf.fill_circle center, 10
         end
 
-        pdf.fill_color "1C1917"
+        pdf.fill_color "1D1D1F"
         pdf.line_width 1
       end
 
@@ -195,7 +195,7 @@ class DiscCollectionExporter
         measured_title_height = pdf.height_of(title, width: text_width, size: 9.5, style: :bold)
         title_height = [ measured_title_height.ceil + 1, TITLE_MAX_HEIGHT ].min
 
-        pdf.fill_color "1C1917"
+        pdf.fill_color "1D1D1F"
         pdf.text_box(
           title,
           at: [ 4, top ],
@@ -208,7 +208,7 @@ class DiscCollectionExporter
           inline_format: false
         )
 
-        pdf.fill_color "57534E"
+        pdf.fill_color "6E6E73"
         pdf.text_box(
           artist,
           at: [ 4, top - title_height - 2 ],
@@ -219,7 +219,7 @@ class DiscCollectionExporter
           overflow: :truncate,
           inline_format: false
         )
-        pdf.fill_color "1C1917"
+        pdf.fill_color "1D1D1F"
       end
 
       def render_footer(pdf)
@@ -229,7 +229,7 @@ class DiscCollectionExporter
           width: pdf.bounds.width,
           align: :right,
           size: 8,
-          color: "78716C"
+          color: "86868B"
         )
       end
 

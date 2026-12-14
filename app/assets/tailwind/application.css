@@ -1,1 +1,79 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --am-bg: #ffffff;
+  --am-sidebar: #f9f9fb;
+  --am-surface: #ffffff;
+  --am-surface-elevated: #ffffff;
+  --am-fill: #f2f2f7;
+  --am-fill-hover: #e5e5ea;
+  --am-border: rgba(0, 0, 0, 0.08);
+  --am-border-strong: rgba(0, 0, 0, 0.14);
+  --am-text: #1d1d1f;
+  --am-text-secondary: #6e6e73;
+  --am-text-tertiary: #86868b;
+  --am-accent: #fa233b;
+  --am-accent-text: #d60017;
+  --am-accent-hover: #e01a31;
+  --am-accent-soft: rgba(250, 35, 59, 0.10);
+  --am-glass: rgba(255, 255, 255, 0.84);
+  --am-popover: rgba(255, 255, 255, 0.94);
+}
+
+.dark {
+  color-scheme: dark;
+  --am-bg: #1f1f1f;
+  --am-sidebar: #252526;
+  --am-surface: #2c2c2e;
+  --am-surface-elevated: #323234;
+  --am-fill: #323234;
+  --am-fill-hover: #3a3a3c;
+  --am-border: rgba(255, 255, 255, 0.10);
+  --am-border-strong: rgba(255, 255, 255, 0.18);
+  --am-text: #f5f5f7;
+  --am-text-secondary: #a1a1a6;
+  --am-text-tertiary: #76767a;
+  --am-accent: #fa2d48;
+  --am-accent-text: #ff455f;
+  --am-accent-hover: #ff425b;
+  --am-accent-soft: rgba(250, 45, 72, 0.16);
+  --am-glass: rgba(31, 31, 31, 0.84);
+  --am-popover: rgba(44, 44, 46, 0.94);
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  --color-am-bg: var(--am-bg);
+  --color-am-sidebar: var(--am-sidebar);
+  --color-am-surface: var(--am-surface);
+  --color-am-surface-elevated: var(--am-surface-elevated);
+  --color-am-fill: var(--am-fill);
+  --color-am-fill-hover: var(--am-fill-hover);
+  --color-am-border: var(--am-border);
+  --color-am-border-strong: var(--am-border-strong);
+  --color-am-text: var(--am-text);
+  --color-am-secondary: var(--am-text-secondary);
+  --color-am-tertiary: var(--am-text-tertiary);
+  --color-am-accent: var(--am-accent);
+  --color-am-accent-text: var(--am-accent-text);
+  --color-am-accent-hover: var(--am-accent-hover);
+  --color-am-accent-soft: var(--am-accent-soft);
+  --color-am-glass: var(--am-glass);
+  --color-am-popover: var(--am-popover);
+}
+
+@layer base {
+  html {
+    background-color: var(--am-bg);
+    color: var(--am-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(250, 35, 59, 0.22);
+    color: inherit;
+  }
+}

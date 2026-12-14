@@ -25,6 +25,9 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, @vinyl.title
     assert_includes response.body, @cd.title
     assert_not_includes response.body, @other_disc.title
+    assert_select "aside nav a[href='#{discs_path(format_filter: 'vinyl')}']"
+    assert_select "aside nav a[href='#{discs_path(format_filter: 'cd')}']"
+    assert_select "[data-controller='theme']"
   end
 
   test "index filters by format and search query" do

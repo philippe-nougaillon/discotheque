@@ -6,82 +6,166 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Discothèque">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1f1f1f" media="(prefers-color-scheme: dark)">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("discotheque-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = saved === "dark" || (!saved && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
+
     <%= yield :head %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-stone-50 text-stone-900 antialiased flex flex-col">
-    <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <%= link_to root_path, class: "flex items-center gap-2.5 font-semibold tracking-tight text-stone-900 hover:text-amber-700 transition" do %>
-          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-stone-900 text-amber-400 shadow-sm">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-            </svg>
-          </span>
-          <span class="text-lg">Discothèque</span>
-        <% end %>
+  <body class="min-h-screen bg-am-bg text-am-text font-sans antialiased">
+    <% if authenticated? %>
+      <div class="min-h-screen lg:flex"
+           data-controller="sidebar"
+           data-action="keydown.esc@window->sidebar#close">
+        <!-- Desktop fixed sidebar -->
+        <aside class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col border-r border-am-border">
+          <%= render "layouts/sidebar" %>
+        </aside>
 
-        <nav class="flex items-center gap-2 sm:gap-3">
-          <% if authenticated? %>
-            <span class="hidden text-sm text-stone-500 lg:inline">
-              <%= Current.user.email_address %>
-            </span>
-            <%= link_to new_disc_path(anchor: "scanner"), class: "inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100 transition" do %>
-              <svg class="h-4 w-4 text-amber-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M1 8a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.664-.89l.812-1.22A2 2 0 0 1 8.07 3h3.86a2 2 0 0 1 1.664.89l.812 1.22A2 2 0 0 0 16.07 6H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8Zm13.5 3a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM10 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd" />
-              </svg>
-              <span class="hidden sm:inline">Scanner</span>
+        <!-- Mobile drawer backdrop -->
+        <div data-sidebar-target="backdrop"
+             data-action="click->sidebar#close"
+             class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs lg:hidden"
+             aria-hidden="true"></div>
+
+        <!-- Mobile slide-over drawer -->
+        <aside data-sidebar-target="drawer"
+               aria-hidden="true"
+               class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] -translate-x-full border-r border-am-border shadow-2xl transition-transform duration-200 ease-out lg:hidden">
+          <%= render "layouts/sidebar", drawer: true %>
+        </aside>
+
+        <!-- Main content area -->
+        <div class="flex min-h-screen flex-1 flex-col lg:pl-64">
+          <!-- Mobile top bar -->
+          <header class="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-am-border bg-am-glass px-4 backdrop-blur-xl lg:hidden">
+            <div class="flex items-center gap-2.5">
+              <button type="button"
+                      data-action="click->sidebar#toggle"
+                      aria-label="Ouvrir le menu"
+                      class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-am-text hover:bg-am-fill transition-colors cursor-pointer">
+                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M2 4.75A.75.75 0 0 1 2.75 4h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 4.75ZM2 10a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 10Zm0 5.25a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
+                </svg>
+              </button>
+
+              <%= link_to root_path, class: "flex items-center gap-2 font-bold tracking-tight text-am-text" do %>
+                <span class="flex h-7 w-7 items-center justify-center rounded-[7px] bg-gradient-to-br from-[#FA233B] to-[#D60017] text-white shadow-xs">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+                  </svg>
+                </span>
+                <span class="text-base">Discothèque</span>
+              <% end %>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <%= render "layouts/theme_toggle", compact: true %>
+              <%= link_to new_disc_path, aria: { label: "Ajouter un disque" }, class: "inline-flex h-9 w-9 items-center justify-center rounded-lg bg-am-accent text-white shadow-xs hover:bg-am-accent-hover transition-colors" do %>
+                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+                </svg>
+              <% end %>
+            </div>
+          </header>
+
+          <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-8 lg:px-10 lg:py-9">
+            <% if notice.present? %>
+              <div role="status" class="mb-6 flex items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                <svg class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
+                </svg>
+                <span><%= notice %></span>
+              </div>
             <% end %>
-            <%= link_to new_disc_path, class: "inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 transition" do %>
-              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
-              </svg>
-              <span>Ajouter un disque</span>
+
+            <% if alert.present? %>
+              <div role="alert" class="mb-6 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
+                <svg class="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd" />
+                </svg>
+                <span><%= alert %></span>
+              </div>
             <% end %>
-            <%= button_to "Déconnexion", session_path, method: :delete, class: "rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 transition cursor-pointer" %>
-          <% else %>
-            <%= link_to "Connexion", new_session_path, class: "rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 transition" %>
-            <%= link_to "Créer un compte", new_registration_path, class: "rounded-lg bg-stone-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-stone-800 transition" %>
-          <% end %>
-        </nav>
+
+            <%= yield %>
+          </main>
+
+          <footer class="border-t border-am-border px-4 py-5 text-center text-xs text-am-tertiary sm:px-8 lg:px-10">
+            Discothèque — Votre collection personnelle de vinyles et CD
+          </footer>
+        </div>
       </div>
-    </header>
+    <% else %>
+      <div class="flex min-h-screen flex-col">
+        <header class="sticky top-0 z-20 border-b border-am-border bg-am-glass backdrop-blur-xl">
+          <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+            <%= link_to root_path, class: "flex items-center gap-2.5 font-bold tracking-tight text-am-text hover:opacity-85 transition-opacity" do %>
+              <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#FA233B] to-[#D60017] text-white shadow-sm">
+                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <span class="text-[17px]">Discothèque</span>
+            <% end %>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-      <% if notice.present? %>
-        <div role="status" class="mb-6 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-          <svg class="h-5 w-5 shrink-0 text-emerald-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
-          </svg>
-          <span><%= notice %></span>
-        </div>
-      <% end %>
+            <nav class="flex items-center gap-2">
+              <%= render "layouts/theme_toggle", compact: true %>
+              <%= link_to "Connexion", new_session_path, class: "rounded-lg px-3 py-2 text-sm font-medium text-am-secondary hover:bg-am-fill hover:text-am-text transition-colors" %>
+              <%= link_to "Créer un compte", new_registration_path, class: "rounded-lg bg-am-accent px-3.5 py-2 text-sm font-medium text-white shadow-xs hover:bg-am-accent-hover transition-colors" %>
+            </nav>
+          </div>
+        </header>
 
-      <% if alert.present? %>
-        <div role="alert" class="mb-6 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
-          <svg class="h-5 w-5 shrink-0 text-rose-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd" />
-          </svg>
-          <span><%= alert %></span>
-        </div>
-      <% end %>
+        <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-10 sm:px-6">
+          <% if notice.present? %>
+            <div role="status" class="mx-auto mb-6 flex w-full max-w-md items-center gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <svg class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" />
+              </svg>
+              <span><%= notice %></span>
+            </div>
+          <% end %>
 
-      <%= yield %>
-    </main>
+          <% if alert.present? %>
+            <div role="alert" class="mx-auto mb-6 flex w-full max-w-md items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
+              <svg class="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd" />
+              </svg>
+              <span><%= alert %></span>
+            </div>
+          <% end %>
 
-    <footer class="border-t border-stone-200 bg-white py-5 text-center text-xs text-stone-500">
-      Discothèque — Gérez votre collection personnelle de vinyles et CD
-    </footer>
+          <%= yield %>
+        </main>
+
+        <footer class="border-t border-am-border py-5 text-center text-xs text-am-tertiary">
+          Discothèque — Votre collection personnelle de vinyles et CD
+        </footer>
+      </div>
+    <% end %>
   </body>
 </html>

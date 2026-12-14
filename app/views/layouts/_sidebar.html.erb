@@ -1,0 +1,127 @@
+<%
+  counts = disc_collection_counts
+  on_collection = controller_name == "discs" && action_name == "index"
+  all_active = on_collection && params[:format_filter].blank?
+  vinyl_active = on_collection && params[:format_filter].to_s == "vinyl"
+  cd_active = on_collection && params[:format_filter].to_s == "cd"
+  new_active = controller_name == "discs" && action_name.in?(%w[new create])
+  is_drawer = local_assigns.fetch(:drawer, false)
+%>
+
+<div class="flex h-full flex-col bg-am-sidebar text-am-text">
+  <div class="flex h-16 items-center justify-between px-4">
+    <%= link_to root_path, class: "flex items-center gap-2.5 font-semibold tracking-tight text-am-text hover:opacity-85 transition-opacity" do %>
+      <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#FA233B] to-[#D60017] text-white shadow-sm">
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+        </svg>
+      </span>
+      <span class="text-[17px] font-bold tracking-tight">Discothèque</span>
+    <% end %>
+
+    <% if is_drawer %>
+      <button type="button"
+              data-action="click->sidebar#close"
+              aria-label="Fermer le menu"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-am-secondary hover:bg-am-fill hover:text-am-text transition-colors cursor-pointer">
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+        </svg>
+      </button>
+    <% end %>
+  </div>
+
+  <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-2" aria-label="Navigation principale">
+    <div>
+      <p class="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-am-tertiary">
+        Bibliothèque
+      </p>
+      <div class="space-y-0.5">
+        <%= link_to discs_path, class: sidebar_nav_item_class(all_active) do %>
+          <span class="flex items-center gap-2.5">
+            <svg class="h-[18px] w-[18px] shrink-0 <%= all_active ? 'text-am-accent' : 'text-am-accent/85' %>" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M4.25 2A2.25 2.25 0 0 0 2 4.25v2.5A2.25 2.25 0 0 0 4.25 9h2.5A2.25 2.25 0 0 0 9 6.75v-2.5A2.25 2.25 0 0 0 6.75 2h-2.5Zm0 9A2.25 2.25 0 0 0 2 13.25v2.5A2.25 2.25 0 0 0 4.25 18h2.5A2.25 2.25 0 0 0 9 15.75v-2.5A2.25 2.25 0 0 0 6.75 11h-2.5Zm9-9A2.25 2.25 0 0 0 11 4.25v2.5A2.25 2.25 0 0 0 13.25 9h2.5A2.25 2.25 0 0 0 18 6.75v-2.5A2.25 2.25 0 0 0 15.75 2h-2.5Zm0 9A2.25 2.25 0 0 0 11 13.25v2.5A2.25 2.25 0 0 0 13.25 18h2.5A2.25 2.25 0 0 0 18 15.75v-2.5A2.25 2.25 0 0 0 15.75 11h-2.5Z" clip-rule="evenodd" />
+            </svg>
+            <span>Toute la collection</span>
+          </span>
+          <span class="text-xs font-medium tabular-nums <%= all_active ? 'text-am-accent-text' : 'text-am-tertiary' %>"><%= counts[:total] %></span>
+        <% end %>
+
+        <%= link_to discs_path(format_filter: "vinyl"), class: sidebar_nav_item_class(vinyl_active) do %>
+          <span class="flex items-center gap-2.5">
+            <svg class="h-[18px] w-[18px] shrink-0 <%= vinyl_active ? 'text-am-accent' : 'text-am-accent/85' %>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Vinyles</span>
+          </span>
+          <span class="text-xs font-medium tabular-nums <%= vinyl_active ? 'text-am-accent-text' : 'text-am-tertiary' %>"><%= counts[:vinyl] %></span>
+        <% end %>
+
+        <%= link_to discs_path(format_filter: "cd"), class: sidebar_nav_item_class(cd_active) do %>
+          <span class="flex items-center gap-2.5">
+            <svg class="h-[18px] w-[18px] shrink-0 <%= cd_active ? 'text-am-accent' : 'text-am-accent/85' %>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="2.2" />
+              <path d="M12 3a9 9 0 0 1 6.36 2.64" stroke-linecap="round" />
+            </svg>
+            <span>CD</span>
+          </span>
+          <span class="text-xs font-medium tabular-nums <%= cd_active ? 'text-am-accent-text' : 'text-am-tertiary' %>"><%= counts[:cd] %></span>
+        <% end %>
+      </div>
+    </div>
+
+    <div>
+      <p class="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-am-tertiary">
+        Actions
+      </p>
+      <div class="space-y-0.5">
+        <%= link_to new_disc_path(anchor: "scanner"), class: sidebar_nav_item_class(false) do %>
+          <span class="flex items-center gap-2.5">
+            <svg class="h-[18px] w-[18px] shrink-0 text-am-accent/85" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M1 8a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.664-.89l.812-1.22A2 2 0 0 1 8.07 3h3.86a2 2 0 0 1 1.664.89l.812 1.22A2 2 0 0 0 16.07 6H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8Zm13.5 3a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM10 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd" />
+            </svg>
+            <span>Scanner une pochette</span>
+          </span>
+        <% end %>
+
+        <%= link_to new_disc_path, class: sidebar_nav_item_class(new_active) do %>
+          <span class="flex items-center gap-2.5">
+            <svg class="h-[18px] w-[18px] shrink-0 text-am-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+            </svg>
+            <span>Ajouter un disque</span>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </nav>
+
+  <div class="border-t border-am-border p-3 space-y-2">
+    <%= render "layouts/theme_toggle", compact: false %>
+
+    <div class="flex items-center justify-between gap-2 rounded-xl bg-am-fill/70 px-2.5 py-2">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-am-accent text-xs font-semibold text-white">
+          <%= user_initials(Current.user.email_address) %>
+        </span>
+        <span class="truncate text-xs font-medium text-am-secondary" title="<%= Current.user.email_address %>">
+          <%= Current.user.email_address %>
+        </span>
+      </div>
+
+      <%= button_to session_path,
+          method: :delete,
+          title: "Déconnexion",
+          aria: { label: "Déconnexion" },
+          class: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-am-secondary hover:bg-am-fill-hover hover:text-am-accent-text transition-colors cursor-pointer" do %>
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M3 4.25A2.25 2.25 0 0 1 5.25 2h5.5A2.25 2.25 0 0 1 13 4.25v2a.75.75 0 0 1-1.5 0v-2a.75.75 0 0 0-.75-.75h-5.5a.75.75 0 0 0-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 0 0 .75-.75v-2a.75.75 0 0 1 1.5 0v2A2.25 2.25 0 0 1 10.75 18h-5.5A2.25 2.25 0 0 1 3 15.75V4.25Z" clip-rule="evenodd" />
+          <path fill-rule="evenodd" d="M19 10a.75.75 0 0 0-.75-.75H8.704l1.048-.943a.75.75 0 1 0-1.004-1.114l-2.5 2.25a.75.75 0 0 0 0 1.114l2.5 2.25a.75.75 0 1 0 1.004-1.114l-1.048-.943h9.546A.75.75 0 0 0 19 10Z" clip-rule="evenodd" />
+        </svg>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,51 +1,47 @@
-# Walkthrough — Exporter la collection & Galerie de pochettes
+# Refonte Apple Music — Compte-rendu d'implémentation
 
-## Changements réalisés
+## Ce qui a été réalisé
 
-### 1. Dépendances, type MIME et polices UTF-8
-- [Gemfile](file:///home/philnoug/RailsProjects/discotheque/Gemfile) : ajout des gems `csv`, `caxlsx` (Excel `.xlsx`), `prawn` et `prawn-table` (PDF via PrawnPDF).
-- [mime_types.rb](file:///home/philnoug/RailsProjects/discotheque/config/initializers/mime_types.rb) : enregistrement du type MIME `:xlsx`.
-- Polices `DejaVuSans.ttf` et `DejaVuSans-Bold.ttf` copiées dans `lib/assets/fonts/` pour la prise en charge complète de l'UTF-8 dans PrawnPDF.
+### 1. Système de design Clair & Sombre (Tailwind CSS 4) et contrôleurs Stimulus
+- [application.css](file:///home/philnoug/RailsProjects/discotheque/app/assets/tailwind/application.css) : déclaration de `@custom-variant dark (&:where(.dark, .dark *));`, des tokens sémantiques Apple Music (`--am-bg`, `--am-sidebar`, `--am-surface`, `--am-fill`, `--am-border`, `--am-text`, `--am-accent` `#FA233B` / `#FA2D48`) mappés via `@theme inline` et de la pile typographique système Apple.
+- [theme_controller.js](file:///home/philnoug/RailsProjects/discotheque/app/javascript/controllers/theme_controller.js) : bascule Clair / Sombre instantanée, synchronisée entre tous les boutons de la page, persistée dans `localStorage` (`discotheque-theme`) avec suivi automatique de `prefers-color-scheme`.
+- [sidebar_controller.js](file:///home/philnoug/RailsProjects/discotheque/app/javascript/controllers/sidebar_controller.js) : tiroir de navigation mobile (ouverture/fermeture, backdrop translucide, touche `Escape`, fermeture automatique sur navigation Turbo).
+- [cover_scanner_controller.js](file:///home/philnoug/RailsProjects/discotheque/app/javascript/controllers/cover_scanner_controller.js) : mise à jour des bannières de statut (`loading`, `success`, `warning`, `error`) et de la surbrillance des champs pré-remplis pour un contraste net en mode Clair et en mode Sombre.
 
-### 2. Services d'exportation
-- [disc_collection_exporter.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/disc_collection_exporter.rb) : orchestrateur validant le format (`:csv`, `:xlsx`, `:pdf`) et la mise en page PDF (`"list"` ou `"covers"`), vérifiant la non-vacuité de la collection et générant les noms de fichiers horodatés (`discotheque-collection-YYYY-MM-DD.<ext>` et `discotheque-pochettes-YYYY-MM-DD.pdf`).
-- [csv_builder.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/disc_collection_exporter/csv_builder.rb) : export CSV UTF-8 avec BOM, séparateur `;` et neutralisation des injections de formules (`=`, `+`, `-`, `@`, `\t`, `\r`).
-- [xlsx_builder.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/disc_collection_exporter/xlsx_builder.rb) : export classeur Excel `.xlsx` via `caxlsx` avec en-tête stylisé/figé (`A2`), filtre automatique, largeurs de colonnes et échappement des formules.
-- [pdf_builder.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/disc_collection_exporter/pdf_builder.rb) : export PDF liste en A4 paysage via **PrawnPDF** + `prawn-table` (en-tête, compteurs, filtres actifs, tableau multi-pages et pagination).
-- [pdf_covers_builder.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/disc_collection_exporter/pdf_covers_builder.rb) : export PDF **galerie de pochettes** en **A4 portrait** via **PrawnPDF** :
-  - grille stricte de **6 pochettes par page** (2 colonnes × 3 lignes) ;
-  - pochettes carrées (`178 × 178 pt`) avec uniquement le **titre de l'album** (gras) et le **nom de l'artiste** centrés en dessous ;
-  - intégration native des pochettes JPEG et PNG ;
-  - visuel vectoriel de remplacement (vinyle sombre à macaron ambre ou CD argenté/bleu ciel) pour les disques sans pochette ou en cas d'image non supportée par Prawn (WebP, fichier introuvable/corrompu) ;
-  - en-tête compact (date, compteur, filtres actifs) et pagination en pied de page.
+### 2. Layout Apple Music & Sidebar fixe
+- [application.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/layouts/application.html.erb) :
+  - Micro-script synchrone dans `<head>` pour appliquer `.dark` avant le premier rendu (aucun flash au chargement).
+  - Double coquille : barre latérale fixe à gauche (`lg:w-64`) + barre mobile translucide (`backdrop-blur-xl`) + tiroir coulissant pour les utilisateurs connectés ; en-tête épuré centré pour les pages publiques d'authentification.
+  - Bandeaux flash `notice` et `alert` harmonisés clair/sombre.
+- [_sidebar.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/layouts/_sidebar.html.erb) & [_theme_toggle.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/layouts/_theme_toggle.html.erb) : marque Discothèque avec icône carrée dégradée rouge Apple Music, navigation *Bibliothèque* (`Toute la collection`, `Vinyles`, `CD`) avec compteurs en direct, section *Actions* (`Scanner une pochette`, `Ajouter un disque`), bascule de thème et carte utilisateur avec déconnexion.
+- [discs_controller.rb](file:///home/philnoug/RailsProjects/discotheque/app/controllers/discs_controller.rb) & [application_helper.rb](file:///home/philnoug/RailsProjects/discotheque/app/helpers/application_helper.rb) : exposition mémorisée de `collection_counts` sur toutes les vues `DiscsController` et helpers de navigation/avatar.
 
-### 3. Routing et Contrôleur
-- [routes.rb](file:///home/philnoug/RailsProjects/discotheque/config/routes.rb) : route `GET /discs/export` (`export_discs_path`) vers `disc_exports#show`.
-- [disc_exports_controller.rb](file:///home/philnoug/RailsProjects/discotheque/app/controllers/disc_exports_controller.rb) :
-  - protégé par `Authentication` et scopé sur `Current.user.discs` ;
-  - applique les filtres actifs (`q`, `format_filter`) et précharge `.with_attached_cover` uniquement lorsque `layout == "covers"` ;
-  - gère les cas limites : collection vide, filtre sans résultat, format ou mise en page non pris en charge.
+### 3. Vues Collection, Fiche Disque, Scanner & Formulaires
+- [index.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/index.html.erb) : en-tête Apple Music, compteurs neutres compacts, barre de recherche + **Segmented Control** (`Tous | Vinyles | CD`), popover `Exporter` translucide (CSV, Excel, PDF Liste, PDF Pochettes), grille dense 2 à 5 colonnes et états vides épurés.
+- [_disc_card.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/_disc_card.html.erb) : cartes d'albums sans bordure lourde, pochettes carrées arrondies avec badge verre dépoli en bas à droite et typographie soignée sous la pochette.
+- [_cover_art.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/_cover_art.html.erb) : nouveaux visuels de secours vectoriels — vinyle noir graphite à étiquette rouge `#FA233B` et CD argent satiné aux reflets discrets.
+- [show.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/show.html.erb) : mise en page **Hero Album** (grande pochette, artiste en rouge Apple Music, boutons d'action, cartes métadonnées et notes personnelles).
+- [new.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/new.html.erb), [edit.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/edit.html.erb), [_form.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/_form.html.erb) : panneau scanner IA et formulaires adaptés clair/sombre en conservant toutes les cibles Stimulus.
 
-### 4. Interface utilisateur
-- [dropdown_controller.js](file:///home/philnoug/RailsProjects/discotheque/app/javascript/controllers/dropdown_controller.js) : contrôleur Stimulus fermant automatiquement le menu déroulant au clic extérieur, sur `Escape` ou après sélection.
-- [index.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/index.html.erb) : menu **Exporter** intégré dans le Turbo Frame `discs_collection` proposant les 4 formats (**CSV**, **Excel**, **PDF (Liste)**, **PDF (Pochettes)**), synchronisés avec les filtres actifs, avec `data-turbo="false"`, et masqué lorsque la sélection est vide.
+### 4. Authentification, PWA & Exports PDF
+- [sessions/new.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/sessions/new.html.erb), [registrations/new.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/registrations/new.html.erb), [passwords/new.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/passwords/new.html.erb), [passwords/edit.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/passwords/edit.html.erb) : cartes centrées élevées et boutons primaires rouge Apple Music.
+- [icon.svg](file:///home/philnoug/RailsProjects/discotheque/public/icon.svg) & [manifest.json.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/pwa/manifest.json.erb) : icône vinyle dégradée `#FA233B -> #D60017` et couleurs PWA (`#FA233B` / `#1F1F1F`).
+- [pdf_builder.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/disc_collection_exporter/pdf_builder.rb) & [pdf_covers_builder.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/disc_collection_exporter/pdf_covers_builder.rb) : palettes harmonisées (`#1D1D1F`, `#6E6E73`, `#FA233B`, `#F5F5F7`, `#E5E5EA`) et placeholders Vinyle/CD alignés sur l'interface web.
+- [discs_controller_test.rb](file:///home/philnoug/RailsProjects/discotheque/test/controllers/discs_controller_test.rb) : ajout des assertions sur les liens de la sidebar et le contrôleur `theme`.
 
 ---
 
-## Tests et validation
+## Validation
 
-### Couverture des tests ajoutés
-- [disc_collection_exporter_test.rb](file:///home/philnoug/RailsProjects/discotheque/test/services/disc_collection_exporter_test.rb) :
-  - CSV (BOM, accents, neutralisation de formules), XLSX (validation ZIP/XML sans balise `<f>`), PDF liste (accents, Unicode, notes de 2 000 caractères).
-  - PDF galerie de pochettes : intégration PNG (`/Subtype /Image`), pagination exacte **6 pochettes / page** (6 → 1 page, 7 → 2 pages, 13 → 3 pages), visuels vectoriels de remplacement pour disques sans pochette et pour pochettes WebP non supportées, validation de `layout`.
-- [disc_exports_controller_test.rb](file:///home/philnoug/RailsProjects/discotheque/test/controllers/disc_exports_controller_test.rb) : authentification, isolation entre utilisateurs, téléchargements CSV/XLSX/PDF liste/PDF pochettes, filtrage, collections vides et formats/layouts invalides.
-- [discs_controller_test.rb](file:///home/philnoug/RailsProjects/discotheque/test/controllers/discs_controller_test.rb) : présence des 4 liens d'export synchronisés avec les filtres et masquage si vide.
+| Vérification | Commande | Résultat |
+| :--- | :--- | :--- |
+| Compilation Tailwind CSS 4 | `bin/rails tailwindcss:build` | OK (`45 ms`, tokens `.dark` et `--am-*` vérifiés) |
+| Suite de tests Minitest | `bin/rails test` | **70 runs, 403 assertions, 0 failures, 0 errors, 0 skips** |
+| Style Ruby (RuboCop) | `bin/rubocop` | **60 files inspected, no offenses detected** |
+| Sécurité (Brakeman) | `bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` | **0 errors, 0 security warnings** |
 
-### Résultats des commandes de vérification
-
-| Commande | Résultat |
-| --- | --- |
-| `bin/rails test` | **70 runs, 397 assertions, 0 failures, 0 errors, 0 skips** (Tailwind CSS recompilé) |
-| `bin/rubocop` | **60 files inspected, no offenses detected** |
-| `bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` | **0 errors, 0 security warnings** |
-| `bin/bundler-audit` | **No vulnerabilities found** |
+## Vérification visuelle recommandée
+Lancez `bin/dev` puis vérifiez sur `http://localhost:3000` :
+- La bascule **Mode clair / Mode sombre** dans la sidebar et la persistance après rechargement.
+- La navigation **sidebar fixe** sur desktop et le **tiroir coulissant** sur mobile.
+- La grille de pochettes, la fiche album, le scanner IA, les pages de connexion/inscription et les exports PDF (liste & galerie de pochettes).

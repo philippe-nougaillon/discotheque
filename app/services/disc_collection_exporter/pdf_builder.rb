@@ -46,25 +46,25 @@ class DiscCollectionExporter
       end
 
       def render_header(pdf)
-        pdf.fill_color "1C1917"
+        pdf.fill_color "1D1D1F"
         pdf.text "Ma collection — Discothèque", size: 17, style: :bold
 
         pdf.move_down 4
-        pdf.fill_color "57534E"
+        pdf.fill_color "6E6E73"
         pdf.text metadata_line, size: 9
 
         if filter_summary.present?
           pdf.move_down 3
-          pdf.fill_color "B45309"
+          pdf.fill_color "D60017"
           pdf.text filter_summary, size: 8.5, style: :bold
         end
 
         pdf.move_down 8
-        pdf.stroke_color "D97706"
+        pdf.stroke_color "FA233B"
         pdf.line_width 1.5
         pdf.stroke_horizontal_rule
         pdf.move_down 12
-        pdf.fill_color "1C1917"
+        pdf.fill_color "1D1D1F"
       end
 
       def render_table(pdf)
@@ -76,17 +76,17 @@ class DiscCollectionExporter
           header: true,
           width: pdf.bounds.width,
           column_widths: widths,
-          row_colors: %w[ FFFFFF FAFAF9 ],
+          row_colors: %w[ FFFFFF F5F5F7 ],
           cell_style: {
             size: 8,
-            text_color: "1C1917",
-            border_color: "E7E5E4",
+            text_color: "1D1D1F",
+            border_color: "E5E5EA",
             border_width: 0.5,
             padding: [ 5, 5, 5, 5 ],
             inline_format: false
           }
         ) do |table|
-          table.row(0).background_color = "1C1917"
+          table.row(0).background_color = "1D1D1F"
           table.row(0).text_color = "FFFFFF"
           table.row(0).font_style = :bold
           table.row(0).size = 8.5
@@ -105,7 +105,7 @@ class DiscCollectionExporter
           width: pdf.bounds.width,
           align: :right,
           size: 8,
-          color: "78716C"
+          color: "86868B"
         )
       end
 
