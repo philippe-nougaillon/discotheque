@@ -1,0 +1,191 @@
+<div id="am-mini-player"
+     data-turbo-permanent
+     data-controller="youtube-player"
+     class="pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:left-64">
+  <!-- Floating notice toast -->
+  <div data-youtube-player-target="noticeBox"
+       role="status"
+       aria-live="polite"
+       class="pointer-events-auto mx-auto mb-3 hidden max-w-xl px-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-am-border bg-am-popover px-4 py-3 text-sm text-am-text shadow-2xl backdrop-blur-2xl">
+      <div class="flex min-w-0 flex-1 items-center gap-2.5">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-am-accent-soft text-am-accent">
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z" clip-rule="evenodd" />
+          </svg>
+        </span>
+        <p data-youtube-player-target="noticeText" class="text-xs sm:text-sm text-am-text"></p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a data-youtube-player-target="noticeEditLink"
+           href="#"
+           class="hidden rounded-lg bg-am-fill px-2.5 py-1 text-xs font-medium text-am-text hover:bg-am-fill-hover transition-colors">
+          Lien YouTube
+        </a>
+        <a data-youtube-player-target="noticeYoutubeLink"
+           href="#"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="hidden rounded-lg bg-am-accent px-2.5 py-1 text-xs font-semibold text-white hover:bg-am-accent-hover transition-colors">
+          YouTube
+        </a>
+        <button type="button"
+                data-action="click->youtube-player#hideNotice"
+                aria-label="Fermer la notification"
+                class="inline-flex h-6 w-6 items-center justify-center rounded-md text-am-secondary hover:bg-am-fill hover:text-am-text cursor-pointer">
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact YouTube video viewport (Picture-in-Picture compliant with YouTube IFrame API TOS) -->
+  <div class="flex justify-end px-4 pb-3">
+    <div data-youtube-player-target="videoPanel"
+         class="pointer-events-auto hidden w-64 sm:w-80 overflow-hidden rounded-2xl border border-am-border bg-black shadow-2xl transition-all duration-200">
+      <div data-youtube-player-target="iframeHost" class="aspect-video w-full bg-black"></div>
+    </div>
+  </div>
+
+  <!-- Persistent Apple Music bottom player bar -->
+  <div data-youtube-player-target="bar"
+       class="pointer-events-auto hidden border-t border-am-border bg-am-popover px-3 py-2.5 shadow-2xl backdrop-blur-2xl sm:px-6">
+    <div class="mx-auto grid max-w-7xl grid-cols-12 items-center gap-3">
+      <!-- Track & album info -->
+      <div class="col-span-6 flex min-w-0 items-center gap-3 sm:col-span-4">
+        <a data-youtube-player-target="discLink"
+           href="#"
+           class="group flex min-w-0 items-center gap-3">
+          <img data-youtube-player-target="thumbnail"
+               src=""
+               alt=""
+               class="hidden h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10">
+          <div class="min-w-0">
+            <p data-youtube-player-target="trackTitle"
+               class="truncate text-sm font-semibold text-am-text group-hover:text-am-accent-text transition-colors"></p>
+            <p data-youtube-player-target="subtitle"
+               class="truncate text-xs text-am-secondary"></p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Playback controls & scrubber -->
+      <div class="col-span-6 flex flex-col items-end gap-1 sm:col-span-5 sm:items-center">
+        <div class="flex items-center gap-2">
+          <button type="button"
+                  data-youtube-player-target="prevButton"
+                  data-action="click->youtube-player#previous"
+                  aria-label="Piste précédente"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full text-am-secondary hover:bg-am-fill hover:text-am-text disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-default">
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M4.75 4a.75.75 0 0 0-.75.75v10.5a.75.75 0 0 0 1.5 0v-4.21l8.18 4.908A.75.75 0 0 0 14.815 15.3V4.7a.75.75 0 0 0-1.135-.643L5.5 8.965V4.75A.75.75 0 0 0 4.75 4Z" />
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-action="click->youtube-player#togglePlay"
+                  aria-label="Lecture / Pause"
+                  class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-am-accent text-white shadow-sm hover:bg-am-accent-hover transition-colors cursor-pointer">
+            <svg data-youtube-player-target="playIcon" class="h-4 w-4 translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
+            </svg>
+            <svg data-youtube-player-target="pauseIcon" class="hidden h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-youtube-player-target="nextButton"
+                  data-action="click->youtube-player#next"
+                  aria-label="Piste suivante"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full text-am-secondary hover:bg-am-fill hover:text-am-text disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-default">
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M15.25 4a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-1.5 0v-4.21l-8.18 4.908A.75.75 0 0 1 5.185 15.3V4.7a.75.75 0 0 1 1.135-.643L14.5 8.965V4.75a.75.75 0 0 1 .75-.75Z" />
+            </svg>
+          </button>
+
+          <button type="button"
+                  data-action="click->youtube-player#close"
+                  aria-label="Fermer le lecteur"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full text-am-secondary hover:bg-am-fill hover:text-am-text sm:hidden cursor-pointer">
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="hidden w-full items-center gap-2 sm:flex">
+          <span data-youtube-player-target="currentTime" class="w-9 text-right text-[11px] tabular-nums text-am-tertiary">0:00</span>
+          <input type="range"
+                 min="0"
+                 max="1000"
+                 value="0"
+                 aria-label="Progression de la lecture"
+                 data-youtube-player-target="progress"
+                 data-action="pointerdown->youtube-player#seekStart change->youtube-player#seek"
+                 class="h-1 flex-1 cursor-pointer accent-[#fa233b]">
+          <span data-youtube-player-target="duration" class="w-9 text-[11px] tabular-nums text-am-tertiary">0:00</span>
+        </div>
+      </div>
+
+      <!-- Volume & utility actions -->
+      <div class="hidden items-center justify-end gap-2 sm:col-span-3 sm:flex">
+        <button type="button"
+                data-action="click->youtube-player#toggleMute"
+                aria-label="Couper ou rétablir le son"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-am-secondary hover:bg-am-fill hover:text-am-text transition-colors cursor-pointer">
+          <svg data-youtube-player-target="volumeOnIcon" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10.5 3.75a.75.75 0 0 0-1.264-.546L5.203 7H2.667a.75.75 0 0 0-.7.48A6.985 6.985 0 0 0 1.5 10c0 .887.165 1.737.468 2.52.111.29.39.48.7.48h2.535l4.033 3.796a.75.75 0 0 0 1.264-.546V3.75ZM16.45 5.05a.75.75 0 0 0-1.06 1.061 5.5 5.5 0 0 1 0 7.778.75.75 0 0 0 1.06 1.06 7 7 0 0 0 0-9.899Z" />
+            <path d="M14.329 7.172a.75.75 0 0 0-1.061 1.06 2.5 2.5 0 0 1 0 3.536.75.75 0 0 0 1.06 1.06 4 4 0 0 0 0-5.656Z" />
+          </svg>
+          <svg data-youtube-player-target="volumeOffIcon" class="hidden h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10.047 3.062a.75.75 0 0 1 .453.688v12.5a.75.75 0 0 1-1.264.546L5.203 13H2.667a.75.75 0 0 1-.7-.48A6.985 6.985 0 0 1 1.5 10c0-.887.165-1.737.468-2.52a.75.75 0 0 1 .7-.48h2.535l4.033-3.796a.75.75 0 0 1 .811-.142ZM13.78 7.22a.75.75 0 1 0-1.06 1.06L14.44 10l-1.72 1.72a.75.75 0 0 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L16.56 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L15.5 8.94l-1.72-1.72Z" />
+          </svg>
+        </button>
+
+        <input type="range"
+               min="0"
+               max="100"
+               value="80"
+               aria-label="Volume"
+               data-youtube-player-target="volume"
+               data-action="input->youtube-player#setVolume"
+               class="hidden h-1 w-20 cursor-pointer accent-[#fa233b] xl:block">
+
+        <button type="button"
+                data-action="click->youtube-player#toggleVideoSize"
+                title="Changer la taille de l'aperçu vidéo"
+                class="inline-flex h-8 items-center justify-center rounded-lg px-2 text-xs font-medium text-am-secondary hover:bg-am-fill hover:text-am-text transition-colors cursor-pointer">
+          <span data-youtube-player-target="videoSizeLabel" class="sr-only">Réduire la vidéo</span>
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M3.25 4A2.25 2.25 0 0 0 1 6.25v7.5A2.25 2.25 0 0 0 3.25 16h13.5A2.25 2.25 0 0 0 19 13.75v-7.5A2.25 2.25 0 0 0 16.75 4H3.25ZM10 8.25a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-.75.75h-4.5a.75.75 0 0 1-.75-.75v-3.5Z" />
+          </svg>
+        </button>
+
+        <a data-youtube-player-target="youtubeLink"
+           href="https://www.youtube.com"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="Ouvrir sur YouTube"
+           class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-am-secondary hover:bg-am-fill hover:text-am-accent-text transition-colors">
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Zm7.25-.75a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V6.31l-5.47 5.47a.75.75 0 0 1-1.06-1.06l5.47-5.47H12.25a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
+          </svg>
+        </a>
+
+        <button type="button"
+                data-action="click->youtube-player#close"
+                aria-label="Fermer le lecteur"
+                title="Fermer le lecteur"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-am-secondary hover:bg-am-fill hover:text-am-text transition-colors cursor-pointer">
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

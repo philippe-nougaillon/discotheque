@@ -47,8 +47,27 @@
       <% end %>
 
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-        <%= link_to edit_disc_path(@disc), class: "inline-flex items-center gap-2 rounded-xl bg-am-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-am-accent-hover transition-colors" do %>
-          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <button type="button"
+                data-controller="player-trigger"
+                data-action="click->player-trigger#play"
+                data-player-trigger-disc-id-value="<%= @disc.id %>"
+                data-player-trigger-preview-url-value="<%= preview_disc_path(@disc, format: :json) %>"
+                class="inline-flex items-center gap-2 rounded-xl bg-am-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-am-accent-hover transition-colors cursor-pointer">
+          <svg data-player-trigger-target="playIcon" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
+          </svg>
+          <svg data-player-trigger-target="pauseIcon" class="hidden h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
+          </svg>
+          <svg data-player-trigger-target="spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"></path>
+          </svg>
+          <span data-player-trigger-target="label">Écouter</span>
+        </button>
+
+        <%= link_to edit_disc_path(@disc), class: "inline-flex items-center gap-2 rounded-xl border border-am-border bg-am-surface px-4 py-2.5 text-sm font-medium text-am-text hover:bg-am-fill transition-colors" do %>
+          <svg class="h-4 w-4 text-am-secondary" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d="m5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z" />
             <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0 0 10 3H4.75A2.75 2.75 0 0 0 2 5.75v9.5A2.75 2.75 0 0 0 4.75 18h9.5A2.75 2.75 0 0 0 17 15.25V10a.75.75 0 0 0-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5Z" />
           </svg>
@@ -66,6 +85,27 @@
         <% end %>
       </div>
     </div>
+  </section>
+
+  <!-- YouTube Tracklist (lazy-loaded via Turbo Frame) -->
+  <section class="border-t border-am-border pt-7 space-y-3">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-am-tertiary">Écouter des extraits</h2>
+
+    <%= turbo_frame_tag "disc_preview_#{@disc.id}", src: preview_disc_path(@disc), loading: :lazy do %>
+      <div class="overflow-hidden rounded-2xl border border-am-border bg-am-surface divide-y divide-am-border">
+        <% 3.times do %>
+          <div class="flex items-center gap-3.5 px-4 py-3 animate-pulse sm:px-5">
+            <div class="h-8 w-8 rounded-full bg-am-fill"></div>
+            <div class="h-10 w-10 rounded-lg bg-am-fill"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-3.5 w-2/5 rounded bg-am-fill"></div>
+              <div class="h-3 w-1/4 rounded bg-am-fill"></div>
+            </div>
+            <div class="h-3 w-10 rounded bg-am-fill"></div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
   </section>
 
   <!-- Metadata & Notes -->

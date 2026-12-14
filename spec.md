@@ -1,14 +1,14 @@
 # Nom de la fonctionnalité / Tâche
 
-Changer le design de l'application.
+Jouer un extrait d'un album.
 
 ## Contexte
-* **Problème :** Le design (Thème) utilisé par défault est moche et les couleurs sont affreuses.
-* **Comportement actuel :** 
+* **Problème :** 
+* **Comportement actuel :** Je ne vois que la pochette ou les données d'un album. Je voudrais entendre un extrait musical.  
 * **Utilisateurs / Systèmes impactés :** Tous.
 
 ## Objectif
-* Remplacer le design actuel de l'application par un design (ou thème) plus moderne, inspiré d'Apple Music (https://music.apple.com/fr/new).
+* Jouer un morceau de l'album choisi.
 
 ## Périmètre (Scope)
 * **Inclus :** [Ce qui doit être modifié ou créé]

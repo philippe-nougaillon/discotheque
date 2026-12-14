@@ -87,4 +87,35 @@ class DiscTest < ActiveSupport::TestCase
     assert_equal [ discs(:random_access_memories) ], user_discs.search("Électro").to_a
     assert_equal 2, user_discs.search("Columbia").count
   end
+
+  test "validates and parses YouTube video and playlist URLs" do
+    disc = discs(:kind_of_blue)
+
+    disc.youtube_url = "https://www.youtube.com/watch?v=zqNTltOGh5c"
+    assert disc.valid?
+    assert_equal "zqNTltOGh5c", disc.youtube_video_id
+    assert_nil disc.youtube_playlist_id
+
+    disc.youtube_url = "https://youtu.be/zqNTltOGh5c?t=30"
+    assert disc.valid?
+    assert_equal "zqNTltOGh5c", disc.youtube_video_id
+
+    disc.youtube_url = "https://music.youtube.com/playlist?list=OLAK5uy_n0aBcDeFgHiJkLmN"
+    assert disc.valid?
+    assert_nil disc.youtube_video_id
+    assert_equal "OLAK5uy_n0aBcDeFgHiJkLmN", disc.youtube_playlist_id
+
+    disc.youtube_url = "https://example.com/watch?v=zqNTltOGh5c"
+    assert_not disc.valid?
+    assert_not_empty disc.errors[:youtube_url]
+
+    disc.youtube_url = "javascript:alert(1)"
+    assert_not disc.valid?
+    assert_not_empty disc.errors[:youtube_url]
+
+    disc.youtube_url = "   "
+    assert disc.valid?
+    assert_nil disc.youtube_url
+    assert_includes disc.youtube_search_url, "Miles+Davis+Kind+of+Blue"
+  end
 end

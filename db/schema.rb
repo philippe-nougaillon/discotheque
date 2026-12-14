@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_144100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_144500) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_144100) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "youtube_url"
     t.index ["user_id", "created_at"], name: "index_discs_on_user_id_and_created_at"
     t.index ["user_id", "media_format"], name: "index_discs_on_user_id_and_media_format"
     t.index ["user_id"], name: "index_discs_on_user_id"

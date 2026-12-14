@@ -1,12 +1,35 @@
-<%= link_to disc_path(disc), data: { turbo_frame: "_top" }, class: "group flex flex-col focus:outline-none" do %>
-  <div class="relative aspect-square w-full overflow-hidden rounded-[10px] bg-am-fill ring-1 ring-black/8 dark:ring-white/10 shadow-sm transition-all duration-300 ease-out group-hover:shadow-xl group-hover:scale-[1.015] group-focus-visible:ring-2 group-focus-visible:ring-am-accent">
-    <%= render "discs/cover_art", disc: disc %>
-    <span class="absolute right-2 bottom-2 inline-flex items-center rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-medium tracking-wide text-white/95 backdrop-blur-md">
+<article class="group flex flex-col">
+  <div class="relative aspect-square w-full overflow-hidden rounded-[10px] bg-am-fill ring-1 ring-black/8 dark:ring-white/10 shadow-sm transition-all duration-300 ease-out group-hover:shadow-xl group-hover:scale-[1.015]">
+    <%= link_to disc_path(disc), data: { turbo_frame: "_top" }, class: "block h-full w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-am-accent" do %>
+      <%= render "discs/cover_art", disc: disc %>
+    <% end %>
+
+    <button type="button"
+            data-controller="player-trigger"
+            data-action="click->player-trigger#play"
+            data-player-trigger-disc-id-value="<%= disc.id %>"
+            data-player-trigger-preview-url-value="<%= preview_disc_path(disc, format: :json) %>"
+            aria-label="Écouter un extrait de <%= disc.title %>"
+            title="Écouter un extrait"
+            class="absolute bottom-2 left-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-am-accent/95 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-am-accent-hover cursor-pointer opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 data-[playing=true]:opacity-100">
+      <svg data-player-trigger-target="playIcon" class="h-4 w-4 translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
+      </svg>
+      <svg data-player-trigger-target="pauseIcon" class="hidden h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
+      </svg>
+      <svg data-player-trigger-target="spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"></path>
+      </svg>
+    </button>
+
+    <span class="pointer-events-none absolute right-2 bottom-2 inline-flex items-center rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-medium tracking-wide text-white/95 backdrop-blur-md">
       <%= disc.media_format_label %>
     </span>
   </div>
 
-  <div class="mt-2.5 space-y-0.5 px-0.5">
+  <%= link_to disc_path(disc), data: { turbo_frame: "_top" }, class: "mt-2.5 space-y-0.5 px-0.5 focus:outline-none" do %>
     <h2 class="line-clamp-1 text-[14px] font-medium leading-snug text-am-text group-hover:text-am-accent-text transition-colors">
       <%= disc.title %>
     </h2>
@@ -19,5 +42,5 @@
         <%= [ disc.release_year, disc.genre ].compact_blank.join(" · ") %>
       </p>
     <% end %>
-  </div>
-<% end %>
+  <% end %>
+</article>

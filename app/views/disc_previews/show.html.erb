@@ -1,0 +1,188 @@
+<%= turbo_frame_tag "disc_preview_#{@disc.id}" do %>
+  <% youtube_search_href = "https://www.youtube.com/results?search_query=#{URI.encode_www_form_component("#{@disc.artist} #{@disc.title}".strip)}" %>
+  <% if @error_message.present? %>
+    <div class="rounded-2xl border border-am-border bg-am-fill/45 p-5 sm:p-6">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div class="space-y-1">
+          <p class="text-sm font-semibold text-am-text">
+            <%= @error_code == "missing_api_key" ? "Recherche automatique YouTube non configurée" : "Extraits YouTube temporairement indisponibles" %>
+          </p>
+          <p class="text-xs leading-relaxed text-am-secondary">
+            <% if @error_code == "missing_api_key" %>
+              Configurez <code class="rounded bg-am-fill px-1.5 py-0.5 font-mono text-[11px] text-am-text">YOUTUBE_API_KEY</code> pour charger automatiquement les pistes, ou collez directement un lien YouTube (vidéo ou playlist) sur ce disque.
+            <% else %>
+              <%= @error_message %>
+            <% end %>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <%= link_to "Ajouter un lien YouTube",
+              edit_disc_path(@disc),
+              data: { turbo_frame: "_top" },
+              class: "inline-flex items-center rounded-xl border border-am-border bg-am-surface px-3.5 py-2 text-xs font-medium text-am-text hover:bg-am-fill transition-colors" %>
+          <%= link_to "Rechercher sur YouTube",
+              youtube_search_href,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "inline-flex items-center gap-1.5 rounded-xl bg-am-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-am-accent-hover transition-colors" %>
+        </div>
+      </div>
+    </div>
+  <% elsif @result.tracks.any? %>
+    <%
+      cover_url = @disc.cover.attached? ? rails_blob_path(@disc.cover, only_path: true) : nil
+      player_payload = {
+        discId: @disc.id,
+        discTitle: @disc.title,
+        artist: @disc.artist,
+        discUrl: disc_path(@disc),
+        editUrl: edit_disc_path(@disc),
+        coverUrl: cover_url,
+        searchUrl: @disc.youtube_search_url,
+        playlistId: @result.playlist_id,
+        tracks: @result.tracks.map do |t|
+          {
+            video_id: t.video_id,
+            title: t.title,
+            channel_title: t.channel_title,
+            thumbnail_url: t.thumbnail_url,
+            duration_label: t.duration_label,
+            youtube_url: t.youtube_url
+          }
+        end
+      }
+      source_label = case @result.source
+                     when "manual_video" then "Lien YouTube"
+                     when "manual_playlist" then "Playlist YouTube"
+                     else "YouTube"
+                     end
+    %>
+
+    <div class="overflow-hidden rounded-2xl border border-am-border bg-am-surface">
+      <div class="flex items-center justify-between gap-3 border-b border-am-border px-4 py-3 sm:px-5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center rounded-md bg-am-accent-soft px-2 py-0.5 text-[11px] font-semibold text-am-accent-text">
+            <%= source_label %>
+          </span>
+          <span class="text-xs text-am-secondary">
+            <%= @result.tracks.size %> <%= @result.tracks.size > 1 ? "pistes disponibles" : "piste disponible" %>
+          </span>
+        </div>
+
+        <%= link_to youtube_search_href,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            class: "inline-flex items-center gap-1 text-xs font-medium text-am-accent-text hover:underline" do %>
+          <span>Ouvrir sur YouTube</span>
+          <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Zm7.25-.75a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V6.31l-5.47 5.47a.75.75 0 0 1-1.06-1.06l5.47-5.47H12.25a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
+          </svg>
+        <% end %>
+      </div>
+
+      <ol class="divide-y divide-am-border">
+        <% @result.tracks.each_with_index do |track, index| %>
+          <li>
+            <button type="button"
+                    data-controller="player-trigger"
+                    data-action="click->player-trigger#play"
+                    data-player-trigger-disc-id-value="<%= @disc.id %>"
+                    data-player-trigger-video-id-value="<%= track.video_id %>"
+                    data-player-trigger-index-value="<%= index %>"
+                    data-player-trigger-payload-value="<%= player_payload.to_json %>"
+                    class="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-am-fill/70 data-[playing=true]:bg-am-accent-soft/80 cursor-pointer sm:px-5">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-am-secondary group-hover:bg-am-accent group-hover:text-white group-data-[playing=true]:bg-am-accent group-data-[playing=true]:text-white transition-colors">
+                <svg data-player-trigger-target="playIcon" class="h-3.5 w-3.5 translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
+                </svg>
+                <svg data-player-trigger-target="pauseIcon" class="hidden h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
+                </svg>
+              </span>
+
+              <img src="<%= track.thumbnail_url %>"
+                   alt=""
+                   loading="lazy"
+                   class="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10">
+
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-am-text group-data-[playing=true]:text-am-accent-text">
+                  <%= track.title %>
+                </p>
+                <p class="truncate text-xs text-am-secondary">
+                  <%= track.channel_title %>
+                </p>
+              </div>
+
+              <% if track.duration_label.present? %>
+                <span class="shrink-0 text-xs font-medium tabular-nums text-am-tertiary">
+                  <%= track.duration_label %>
+                </span>
+              <% end %>
+            </button>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  <% elsif @result.playlist_id.present? %>
+    <%
+      cover_url = @disc.cover.attached? ? rails_blob_path(@disc.cover, only_path: true) : nil
+      playlist_payload = {
+        discId: @disc.id,
+        discTitle: @disc.title,
+        artist: @disc.artist,
+        discUrl: disc_path(@disc),
+        editUrl: edit_disc_path(@disc),
+        coverUrl: cover_url,
+        searchUrl: @disc.youtube_search_url,
+        playlistId: @result.playlist_id,
+        tracks: []
+      }
+    %>
+    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-am-border bg-am-fill/45 p-5 sm:flex-row sm:items-center sm:p-6">
+      <div>
+        <span class="inline-flex items-center rounded-md bg-am-accent-soft px-2 py-0.5 text-[11px] font-semibold text-am-accent-text">
+          Playlist YouTube
+        </span>
+        <p class="mt-2 text-sm font-semibold text-am-text">Playlist YouTube associée à cet album</p>
+        <p class="mt-0.5 text-xs text-am-secondary">Lancez la lecture directement dans le mini-lecteur.</p>
+      </div>
+
+      <button type="button"
+              data-controller="player-trigger"
+              data-action="click->player-trigger#play"
+              data-player-trigger-disc-id-value="<%= @disc.id %>"
+              data-player-trigger-payload-value="<%= playlist_payload.to_json %>"
+              class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-am-accent px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-am-accent-hover transition-colors cursor-pointer">
+        <svg data-player-trigger-target="playIcon" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z" />
+        </svg>
+        <svg data-player-trigger-target="pauseIcon" class="hidden h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M5.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75A.75.75 0 0 0 7.25 3h-1.5ZM12.75 3a.75.75 0 0 0-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 0 0 .75-.75V3.75a.75.75 0 0 0-.75-.75h-1.5Z" />
+        </svg>
+        <span data-player-trigger-target="label">Lire la playlist</span>
+      </button>
+    </div>
+  <% else %>
+    <div class="rounded-2xl border border-am-border bg-am-fill/45 p-5 sm:p-6">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <p class="text-sm font-semibold text-am-text">Aucun extrait YouTube trouvé automatiquement</p>
+          <p class="mt-0.5 text-xs text-am-secondary">Vous pouvez associer manuellement un lien YouTube dans la fiche d'édition.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <%= link_to "Ajouter un lien YouTube",
+              edit_disc_path(@disc),
+              data: { turbo_frame: "_top" },
+              class: "inline-flex items-center rounded-xl border border-am-border bg-am-surface px-3.5 py-2 text-xs font-medium text-am-text hover:bg-am-fill transition-colors" %>
+          <%= link_to "Rechercher sur YouTube",
+              youtube_search_href,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "inline-flex items-center rounded-xl bg-am-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-am-accent-hover transition-colors" %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>

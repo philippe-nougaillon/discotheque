@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     end
     member do
       delete :purge_cover
+      get :preview, to: "disc_previews#show"
     end
   end
 

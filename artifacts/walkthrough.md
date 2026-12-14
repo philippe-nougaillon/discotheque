@@ -45,3 +45,43 @@ Lancez `bin/dev` puis vérifiez sur `http://localhost:3000` :
 - La bascule **Mode clair / Mode sombre** dans la sidebar et la persistance après rechargement.
 - La navigation **sidebar fixe** sur desktop et le **tiroir coulissant** sur mobile.
 - La grille de pochettes, la fiche album, le scanner IA, les pages de connexion/inscription et les exports PDF (liste & galerie de pochettes).
+
+---
+
+# Lecture d'extraits d'albums via YouTube
+
+## Ce qui a été réalisé
+
+### 1. Base de données & Modèle `Disc`
+- [20261214144500_add_youtube_url_to_discs.rb](file:///home/philnoug/RailsProjects/discotheque/db/migrate/20261214144500_add_youtube_url_to_discs.rb) & [schema.rb](file:///home/philnoug/RailsProjects/discotheque/db/schema.rb) : ajout de la colonne optionnelle `youtube_url` sur `discs`.
+- [disc.rb](file:///home/philnoug/RailsProjects/discotheque/app/models/disc.rb) : normalisation, validation stricte des domaines YouTube officiels (`youtube.com`, `music.youtube.com`, `youtu.be`), extraction sécurisée `youtube_video_id` / `youtube_playlist_id` et helper `youtube_search_url`.
+- [discs_controller.rb](file:///home/philnoug/RailsProjects/discotheque/app/controllers/discs_controller.rb) & [_form.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/_form.html.erb) : autorisation et saisie du champ optionnel « Lien YouTube ».
+
+### 2. Service `YoutubeAlbumFinder` & Contrôleur `DiscPreviewsController`
+- [youtube_album_finder.rb](file:///home/philnoug/RailsProjects/discotheque/app/services/youtube_album_finder.rb) :
+  - Résolution prioritaire du lien YouTube manuel (vidéo ou playlist), **fonctionnelle même sans clé API**.
+  - Recherche automatique via l'API officielle **YouTube Data v3** (`YOUTUBE_API_KEY` ou `credentials.youtube.api_key`) filtrée sur la catégorie Musique (`videoCategoryId=10`) et les vidéos intégrables (`videoEmbeddable=true`), enrichissement des durées ISO-8601 et décodage HTML des titres.
+- [disc_previews_controller.rb](file:///home/philnoug/RailsProjects/discotheque/app/controllers/disc_previews_controller.rb) & [routes.rb](file:///home/philnoug/RailsProjects/discotheque/config/routes.rb) :
+  - Endpoint `GET /discs/:id/preview` protégé par authentification, isolation par utilisateur (`Current.user.discs`) et `rate_limit`.
+  - Mise en cache serveur `24h` (`Rails.cache.fetch`) invalidée automatiquement lors d'une modification du disque ou de la configuration API.
+  - Double format : **HTML Turbo Frame** (chargement différé sur la fiche album) et **JSON** (lecture instantanée depuis les cartes de la collection).
+
+### 3. Mini-lecteur persistant Apple Music & Vues
+- [_mini_player.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/layouts/_mini_player.html.erb) monté dans [application.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/layouts/application.html.erb) avec `data-turbo-permanent` : lecture continue entre les pages, contrôles Précédent / Play-Pause / Suivant, barre de progression interactive, volume/mute, aperçu vidéo PiP redimensionnable conforme aux conditions YouTube et toast d'information intégré.
+- [youtube_player_controller.js](file:///home/philnoug/RailsProjects/discotheque/app/javascript/controllers/youtube_player_controller.js) & [player_trigger_controller.js](file:///home/philnoug/RailsProjects/discotheque/app/javascript/controllers/player_trigger_controller.js) : chargement paresseux de `https://www.youtube.com/iframe_api`, gestion de file d'attente, bascule automatique sur piste suivante en cas de vidéo restreinte, et synchronisation temps réel des boutons Play/Pause.
+- [disc_previews/show.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/disc_previews/show.html.erb), [discs/show.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/show.html.erb) & [_disc_card.html.erb](file:///home/philnoug/RailsProjects/discotheque/app/views/discs/_disc_card.html.erb) : tracklist cliquable en Turbo Frame `loading: :lazy`, bouton primaire **Écouter** dans le Hero album et bouton **Play** au survol des pochettes dans la collection.
+- [README.md](file:///home/philnoug/RailsProjects/discotheque/README.md) : documentation de `YOUTUBE_API_KEY` et des liens YouTube manuels.
+
+## Validation
+
+| Vérification | Commande | Résultat |
+| :--- | :--- | :--- |
+| Migration DB | `bin/rails db:migrate` | OK (`20261214144500_add_youtube_url_to_discs`) |
+| Compilation Tailwind CSS 4 | `bin/rails tailwindcss:build` | OK (`59 ms`) |
+| Suite de tests Minitest | `bin/rails test` | **82 runs, 475 assertions, 0 failures, 0 errors, 0 skips** |
+| Style Ruby (RuboCop) | `bin/rubocop` | **65 files inspected, no offenses detected** |
+| Sécurité (Brakeman) | `bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` | **0 errors, 0 security warnings** |
+
+## Vérification manuelle recommandée
+1. Sans `YOUTUBE_API_KEY` : éditez un disque pour y coller un lien vidéo ou playlist YouTube, puis cliquez sur **Écouter** (sur la fiche ou au survol de la pochette dans la collection).
+2. Avec `export YOUTUBE_API_KEY="..."` + `bin/dev` : ouvrez n'importe quel album pour voir la tracklist YouTube chargée automatiquement, lancez une piste, puis naviguez vers `Ma collection` pour vérifier la continuité du mini-lecteur persistant.

@@ -78,6 +78,7 @@ class DiscsController < ApplicationController
         :genre,
         :label,
         :notes,
+        :youtube_url,
         :cover
       )
     end

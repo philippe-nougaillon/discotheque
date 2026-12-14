@@ -28,6 +28,8 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside nav a[href='#{discs_path(format_filter: 'vinyl')}']"
     assert_select "aside nav a[href='#{discs_path(format_filter: 'cd')}']"
     assert_select "[data-controller='theme']"
+    assert_select "#am-mini-player[data-turbo-permanent][data-controller='youtube-player']"
+    assert_select "button[data-controller='player-trigger'][data-player-trigger-preview-url-value='#{preview_disc_path(@vinyl, format: :json)}']"
   end
 
   test "index filters by format and search query" do
@@ -95,6 +97,7 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
           genre: "House",
           label: "Virgin",
           notes: "Double LP",
+          youtube_url: "https://www.youtube.com/watch?v=zqNTltOGh5c",
           cover: cover
         }
       }
@@ -104,6 +107,7 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to disc_path(created)
     assert created.cover.attached?
     assert created.vinyl?
+    assert_equal "zqNTltOGh5c", created.youtube_video_id
   end
 
   test "create with invalid params renders unprocessable_entity" do
@@ -128,6 +132,7 @@ class DiscsControllerTest < ActionDispatch::IntegrationTest
     get disc_path(@vinyl)
     assert_response :success
     assert_includes response.body, @vinyl.title
+    assert_select "turbo-frame#disc_preview_#{@vinyl.id}[src='#{preview_disc_path(@vinyl)}'][loading='lazy']"
 
     get edit_disc_path(@vinyl)
     assert_response :success

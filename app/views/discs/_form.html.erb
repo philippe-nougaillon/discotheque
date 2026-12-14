@@ -90,6 +90,14 @@
   </div>
 
   <div>
+    <%= form.label :youtube_url, "Lien YouTube (optionnel)", class: "block text-sm font-medium text-am-text" %>
+    <%= form.url_field :youtube_url,
+        placeholder: "https://www.youtube.com/watch?v=… ou lien de playlist",
+        class: input_classes %>
+    <p class="mt-1.5 text-xs text-am-tertiary">Associez une vidéo ou une playlist YouTube précise pour cet album (fonctionne même sans clé API).</p>
+  </div>
+
+  <div>
     <%= form.label :notes, "Notes personnelles", class: "block text-sm font-medium text-am-text" %>
     <%= form.text_area :notes,
         rows: 4,
