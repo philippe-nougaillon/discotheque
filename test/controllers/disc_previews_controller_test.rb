@@ -45,6 +45,9 @@ class DiscPreviewsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#disc_preview_#{@disc.id}"
     assert_includes response.body, "Miles Davis - So What"
     assert_includes response.body, "9:22"
+    assert_select "aside nav a[href='#{discs_path}']", text: /Toute la collection\s*2/
+    assert_select "aside nav a[href='#{discs_path(format_filter: 'vinyl')}']", text: /Vinyles\s*1/
+    assert_select "aside nav a[href='#{discs_path(format_filter: 'cd')}']", text: /CD\s*1/
   end
 
   test "returns JSON tracks payload and caches consecutive lookups" do
