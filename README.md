@@ -2,7 +2,7 @@
 
 > A modern Ruby on Rails 8.1 web application to catalog, search, scan, preview, and export your personal collection of **Vinyl records** and **CDs**.
 
-![Ruby 3.4](https://img.shields.io/badge/Ruby-3.4.13-CC342D?logo=ruby&logoColor=white)
+![Ruby 4.0](https://img.shields.io/badge/Ruby-4.0.10-CC342D?logo=ruby&logoColor=white)
 ![Rails 8.1](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Hotwire](https://img.shields.io/badge/Hotwire-Turbo_%2B_Stimulus-77E8B9?logoColor=black)
@@ -61,7 +61,7 @@ Export your collection as an A4 portrait booklet featuring **6 album covers per 
 
 ## Tech Stack
 
-- **Backend:** Ruby `3.4.13`, Rails `8.1.4`, SQLite 3, Active Storage, Solid Cache / Solid Queue / Solid Cable
+- **Backend:** Ruby `4.0.10`, Rails `8.1.4`, SQLite 3, Active Storage, Solid Cache / Solid Queue / Solid Cable
 - **Frontend:** Hotwire (`turbo-rails`, `stimulus-rails`), Importmap, Tailwind CSS 4 (`tailwindcss-rails`)
 - **Exports:** `csv`, `caxlsx` (`.xlsx`), `prawn` & `prawn-table` (`.pdf`) with bundled `DejaVuSans` TTF fonts
 - **Deployment & Ops:** Puma, Thruster, Docker, Kamal
@@ -73,7 +73,7 @@ Export your collection as an A4 portrait booklet featuring **6 album covers per 
 
 ### Prerequisites
 
-- Ruby `3.4.13` (see `.ruby-version`)
+- Ruby `4.0.10` (see `.ruby-version`)
 - Bundler
 - SQLite 3
 
